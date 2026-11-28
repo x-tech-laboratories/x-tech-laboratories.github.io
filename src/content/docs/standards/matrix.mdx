@@ -22,7 +22,7 @@ from each app's code on its `main` branch. Each column links to the part of the 
 | <span style={{ whiteSpace: "nowrap" }}>X-Tasks</span> | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>CODEX</span> | 🟡 | 🟡 | 🟡 | ❌ | ➖ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ | 🟡 | 🟡 | ❌ | 🟡 |
 
-Every app's CI builds, tests and lints each pull request, but none publishes releases from a version tag yet, so CI/CD is partly met everywhere; X-Tasks comes closest, building its Android and desktop packages on every push. No app's CI checks a coverage floor yet.
+Every app's CI builds, tests and lints each pull request, but none yet publishes every push to `main` as a release with X-App's `app-release`, so CI/CD is partly met everywhere; X-Tasks comes closest, building its Android and desktop packages on every push. No app's CI checks a coverage floor yet.
 
 Libraries and components whose host fixes their shape follow only the parts that apply to them, as
 the standard's scope sets out, and are left out of the matrix: X-App, Halon, RoboBuddy,
