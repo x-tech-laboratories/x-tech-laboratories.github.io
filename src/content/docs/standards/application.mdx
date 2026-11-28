@@ -475,7 +475,6 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -495,17 +494,33 @@ jobs:
 
   android:
     needs: ci
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: x-tech-laboratories/X-App/.github/actions/app-android@main
+        with:
+          release: push
+          keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+
+  linux:
+    needs: ci
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: x-tech-laboratories/X-App/.github/actions/app-linux@main
+
+  release:
+    needs: [android, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: x-tech-laboratories/X-App/.github/actions/app-android@main
-        with:
-          keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+      - uses: x-tech-laboratories/X-App/.github/actions/app-release@main
 ```
+
+An app without a desktop app leaves out the `linux` job, and one without a phone app the `android` job, and the `release` job needs only the jobs it has.
 
 Dev dependencies every repo carries for this:
 
@@ -514,8 +529,9 @@ Dev dependencies every repo carries for this:
 
 Delivery:
 
-* Every push to `main` builds every target the app ships in CI, once its tests pass: the web build and server package, the desktop installers and the Android package, kept as the run's artifacts.
-* A version tag such as `v1.2.3` publishes those builds as a GitHub release. The Android package is built by X-App's `app-android` action and signed with a key kept in the repository's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets; a build without them stays unsigned, and a tag fails rather than publish it.
+* Every push to `main` builds every target the app ships in CI, once its tests pass, and publishes them as the latest GitHub release: the Android package where the app has a phone app, and the AppImage and Flatpak bundle where it has a desktop app, beside the web build and server package that its `nix` job builds.
+* Each release is named `v<version>.<run>`, the package's version and the CI run's number, so Obtainium and other updaters see every push as newer, and the Android package's version name is the same.
+* X-App's actions do the work: `app-android` with `release: push` builds the Android package, signed with a key kept in the repository's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets, which X-App's `x-app-android-key` makes once; `app-linux` builds the AppImage and Flatpak bundle from `config/electron-builder.mjs` on X-App's `electron_builder_config` preset; and `app-release` publishes what they built. A push without the signing key fails rather than publish an unsigned package.
 * Releases are made by CI only, never from a developer's machine, so every release is built from a commit that passed its tests.
 * A library publishes its package from its version tag the same way.
 
@@ -597,7 +613,7 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] The app runs the X-App plugin host, with its bundled plugins, a Plugins section in settings and its trust note in the README.
 * [ ] The daemon or server notifies the user through X-App's notification modules, with a Notifications section in settings.
 * [ ] Tests exist for the behaviour that is written, and `oxlint` is clean.
-* [ ] A CI workflow exists (`.github/workflows/ci.yml`, its `ci` and `nix` jobs running X-App's `app-ci` and `app-nix` actions) and checks coverage against a floor in `config/vitest.config.ts` that only rises, builds every target on `main` and publishes a release from each version tag, and a flake that packages npm dependencies reads them with `importNpmLock` and is built by a `nix` job.
+* [ ] A CI workflow exists (`.github/workflows/ci.yml`, its `ci` and `nix` jobs running X-App's `app-ci` and `app-nix` actions) and checks coverage against a floor in `config/vitest.config.ts` that only rises, builds every target on each push to `main` and publishes them as that push's release, with the Android package and the AppImage and Flatpak bundle where the app has them, and a flake that packages npm dependencies reads them with `importNpmLock` and is built by a `nix` job.
 * [ ] `.github/dependabot.yml` updates npm dependencies weekly in the `x-tech` and `npm` groups, with `@x-tech-laboratories/*` exempt from the cooldown, and `dependabot-auto-merge.yml` merges the `x-tech` group and third-party patch and minor updates once the required checks pass.
 * [ ] `main` has the "Protect main" ruleset with the CI and `nix` checks required, and the repository allows auto-merge.
 * [ ] A rendered test exists for each widget the app adds.
