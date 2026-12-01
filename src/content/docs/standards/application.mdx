@@ -196,6 +196,7 @@ An app's data is kept the same way in every app, so users get the same safety ev
 Settings:
 
 * Every app has a Settings page, the last row of the sidebar's foot (the `Shell`'s `settings`), drawn with `SettingsPage`: each feature's own sections, then those of Sync, Backups, Notifications, Import and export, and Plugins below, and for an admin on the server Users and Tokens. An app keeps no settings anywhere else, such as on a page of their own or in a dialog opened from outside the Settings page.
+* A page's dashboards are part of the page, not settings: they are arranged from the page's own menu and stay out of the Settings page and the settings file.
 * A section that grows too cluttered to scan, such as one listing many sources, accounts or services each with its own keys, switches and actions, moves each group's controls into its own dialog opened from the Settings page. The section keeps one row per group: its name, a short status such as "Signed in" or "No key", and a button that opens the dialog. Each dialog holds every setting and action of that group and nothing else.
 
 Sync:
@@ -244,6 +245,7 @@ Code that two apps need lives in `@x-tech-laboratories/x-app` (repo X-App). Styl
 X-App is the base every app is built on. Besides the shared modules and widgets, it runs the app: the server, the desktop app's daemon and window, the phone host, and the page in its `Shell` with the Settings and History pages, sign-in, sync, backups, plugins and notifications. An app describes itself once and adds only its own features:
 
 * `define_app` names the app, its port, its features, its pages, its notifications and its plugins. A feature brings its tables, migrations, calls, their `api_spec`, setting defaults and histories; a page brings a sidebar entry, a view and settings sections.
+* A page that shows charts declares a `dashboard`: the data sets it offers, any cards it draws itself and the dashboard it starts with. The base app draws its dashboards on the page, each person adds, arranges and removes them from the page's own menu, and they are kept per page with that person's account. An app draws no fixed charts of its own beside them.
 * `run_server(app)`, `run_daemon(app)`, `run_desktop(app)`, `run_preload(app)` and `render_app(app_pages)` are an app's entry points, one line each.
 * An app changes the base through slots for the layout's parts and hooks on the server, the daemon and the desktop process. When it needs a hook that does not exist, X-App gains it; an app never keeps a copy of a base file.
 * X-App's presets carry the configs (`config/tsconfig/*.json` to extend, and `web_vite_config`, `android_vite_config`, `desktop_vite_config` and `vitest_config`), its flake's `lib` carries the Nix packages, module and shells, its `x-app-android` command makes and updates the Android project, and its composite actions (`app-ci`, `app-nix`, `app-android`, `app-dependabot-auto-merge`) carry CI, the Android release and Dependabot's auto-merge.
