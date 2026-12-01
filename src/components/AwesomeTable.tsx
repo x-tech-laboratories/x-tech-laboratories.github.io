@@ -1,6 +1,6 @@
 // Renders one category of the Awesome AI-Assisted Open Source list as a table, with each project's AI Readiness Score.
 import { CHECKS } from 'ai-readiness';
-import { use_site_page } from '@x-tech-laboratories/x-libs/web/react/site';
+import { use_site_page } from '@x-tech-laboratories/x-app/web/react/site';
 import entries from '../data/awesome.json';
 import readiness from '../data/readiness.json';
 
