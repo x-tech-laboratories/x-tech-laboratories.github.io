@@ -47,7 +47,7 @@ Rules per target:
 
 * The web, desktop and mobile apps share one `src/web` React tree, and each is a UI onto a daemon, as [Daemon and UI](#daemon-and-ui) sets out. The desktop app loads the tree in the renderer and reaches a daemon through a preload bridge and the main process.
 * A mobile app loads the built `src/web` page in Capacitor and reaches a daemon over its API. Phone features such as the camera or notifications come through Capacitor plugins, wrapped in X-App when a second app needs them.
-* A Linux phone app is the desktop app's built main process, preload and page, run unchanged by [WPE-Node](https://github.com/WPE-Node/wpe-node) on WPE WebKit instead of Chromium, so it draws through the GPU on phones Chromium cannot use, such as the PinePhone's OpenGL ES 2.0 Mali-400, and plays media through GStreamer. The app's flake exports it as `packages.wpe-node`, built by X-App's `lib.wpe_node_package` on WPE-Node's `lib.wrap_app`, which bundles its preload at build time and builds its native modules for the Node it runs on. The same package runs on the Linux desktop in far less memory than Electron. Like the desktop app, it runs a local daemon or connects to a remote one.
+* A Linux phone app is the desktop app's built main process, preload and page, run unchanged by [WPE-Node](https://github.com/WPE-Node/wpe-node) on WPE WebKit instead of Chromium, so it draws through the GPU on phones Chromium cannot use, such as the PinePhone's OpenGL ES 2.0 Mali-400, and plays media through GStreamer. The app's flake exports it as `packages.wpe-node`, built by X-App's `lib.wpe_node_package` on WPE-Node's `lib.wrap_app`, which bundles its preload at build time and builds its native modules for the Node it runs on. The same package runs on the Linux desktop in far less memory than Electron. Like the desktop app, it runs its own daemon, which keeps the app's copy and syncs it with the others.
 * A page works at phone width, through the X-App `Shell` and the widgets' phone layouts.
 * Every app's sidebar ends in the same foot, drawn by the `Shell` and pinned to the sidebar's bottom while the rows above it scroll: the sync button in an app that syncs, then the app's other rows, then the theme, then the signed-in user and Sign out, then Settings, last. None of these sits in the top bar, which holds only the brand and the app's tools.
 * The daemon owns the app's storage, a JSON store or SQLite as the data needs; every UI and agent reaches it only through a daemon.
@@ -69,12 +69,12 @@ Data and migrations (an app with a SQLite store):
 Every app reaches its users wherever they are, from one codebase:
 
 * Every app with a UI ships on the web, on the Linux desktop through Electron, on Linux phones such as the PinePhone through WPE-Node and on Android through Capacitor, all drawing the one `src/web` React tree. No target has a page or a feature of its own that the others could have.
-* An app whose daemon belongs on one host, such as X-Backups or X-Nix, still ships desktop and Android apps, as portals onto that daemon, so the page is never only in a browser tab.
+* An app whose work belongs on one host, such as X-Backups or X-Nix, still ships desktop and Android apps, each keeping its own synced copy, so the page is never only in a browser tab.
 * A target the app leaves out is written down in its `README.md` with the hard limit that rules it out, such as a player that needs `mpv` on the machine it runs on.
 
 ## Daemon and UI
 
-Every app is one daemon that holds all of its work, with the web, desktop and Android apps as UIs onto it. A daemon runs on any host, and a UI connects to the daemon on its own machine or to one on another, so the same app serves one laptop or a whole household from a home server. The app keeps working with every UI closed: reminders, sync, backups, notifications and timers carry on, and a UI opens straight onto data that is already loaded.
+Every app is one daemon that holds all of its work, with the web, desktop and Android apps as UIs onto it. A daemon runs on any host, and a UI always talks to the daemon on its own machine: a laptop's window to the laptop's daemon, the web page to the server's. Daemons keep the same data through [Sync](#settings-sync-backups-and-history), so the same app serves one laptop or a whole household from a home server, and no UI ever chooses which daemon to show. The app keeps working with every UI closed: reminders, sync, backups, notifications and timers carry on, and a UI opens straight onto data that is already loaded.
 
 The daemon:
 
@@ -88,36 +88,35 @@ The UIs:
 
 * The web page is served by the daemon and talks to that daemon.
 * The desktop app is Electron's main process in `src/main`, its preload in `src/preload`, and the page in `src/web`. The main process keeps only what needs Electron or the screen: windows, the tray icon and menus, file dialogs, opening folders and links, the page's theme, the system's idle time, the app's links handed over from a second launch, and showing the daemon's notifications.
-* The desktop and Android apps share one list of daemons to connect to, the way Deluge's connection manager does: "This computer" for the local daemon, and remote daemons by address, each signed in with the user's name and password and given a token of its own named for the device. A UI opens on the daemon it used last, and the user switches daemons from Settings.
-* The main process forwards the preload bridge's calls to the chosen daemon, over its socket or over https, and passes the daemon's events on to every window. The page does not know where its daemon runs.
-* An Android app connects to remote daemons, since Android cannot keep a Node daemon running. A phone app that must work offline keeps its own copy and syncs it with the app's other copies, doing the daemon's work while it is open and handing the operating system ahead of time whatever must happen while it is closed, such as notifications through Capacitor's local notifications.
-* An app whose phone must stay reachable while the app is closed, such as X-Control, where the phone is itself a device the computers talk to, runs its phone-side work in an Android foreground service through X-App's `XLibsForegroundService`, with a notification that says so. The page drives that service as it would a daemon, and it never needs a remote daemon to work.
+* The desktop app's main process forwards the preload bridge's calls to its local daemon over the socket, and passes the daemon's events on to every window. There is no list of daemons to choose from and no remote daemon to switch to. The one exception is a device too small to keep a copy, such as Glass XE or a watch: its first start offers a thin-client mode under Advanced, pinned to one host once chosen, which shows that host's copy and keeps none of its own.
+* An Android app keeps its own copy and syncs it with the app's other copies, since Android cannot keep a Node daemon running, doing the daemon's work while it is open and handing the operating system ahead of time whatever must happen while it is closed, such as notifications through Capacitor's local notifications.
+* An app whose phone must stay reachable while the app is closed, such as X-Control, where the phone is itself a device the computers talk to, runs its phone-side work in an Android foreground service through X-App's `XLibsForegroundService`, with a notification that says so. The page drives that service as it would a daemon, and it needs no other device to work.
 
-Portals and personal apps:
+Work bound to one machine:
 
-* An app whose daemon belongs on one host, such as X-Nix, X-Backups or X-Monitor, which manage other machines, offers no "This computer": its desktop and Android apps are portals onto a remote daemon and never run one of their own.
-* A personal app, such as X-Tasks, X-Fitness, X-Budget or X-Media-Tracker, offers "This computer". Its local daemon syncs with the app's other copies through the X-App sync modules, so a laptop keeps working offline and catches up when it reconnects.
+* An app that manages other machines, such as X-Nix, X-Backups or X-Monitor, keeps a synced copy on every device like any other app. What a machine reports about itself, such as its NixOS generation or last backup, is written by that machine alone in rows keyed by its device id, and pages show the machine as a column or a filter, not as a server to connect to.
+* Work only one machine can do, such as a backup, a build, an X-Stream download or a command on a host, is asked for as a request row in the synced data, naming the device that should do it and signed by the device that asked. The named daemon checks the signature against the group's devices, does the work and writes its state back (`waiting`, `running`, `done` or `failed`). A request for a device that is offline waits until that device is reached.
+* Output that changes many times a second, such as a build log, a terminal or live metrics, is never synced: a page that shows it live gets it from its own daemon, which streams it from the working machine's daemon over the sealed peer connection, and shows the last synced state when that machine cannot be reached. Big payloads, such as Nix closures or backup chunks, travel between the two machines directly.
 
 Work that belongs to the device:
 
-* Some work must happen on the device in front of the user whichever daemon its UI uses: playing sound or video, reading what other programs keep on this computer, such as Lutris's or Steam's game lists, and starting a program here. A personal app runs that work in its local daemon, under tables of its own that the main process sends there even while a remote daemon is chosen, as it does the device's sync and certificates. What the work finds or does reaches the chosen daemon through the page's ordinary calls.
-* A portal app has no local daemon, so its device work stays in the main process, kept to what needs this computer. An Android app does it through Capacitor plugins.
+* Some work must happen on the device in front of the user: playing sound or video, reading what other programs keep on this computer, such as Lutris's or Steam's game lists, and starting a program here. The desktop app runs it in its local daemon, or in the main process where it needs Electron. An Android app does it through Capacitor plugins.
 
 How a local daemon talks:
 
 * It serves the same calls over HTTP on a Unix socket, `$XDG_RUNTIME_DIR/<app>/daemon.sock`, readable by its user alone, so a UI on the same machine needs no sign-in.
-* It opens no network port unless the user turns on "Let other devices connect" in Settings, after which paired devices reach it for sync through `listen_for_peers`. The MCP endpoint on 127.0.0.1 is likewise a setting.
+* It opens one network port for sync, through `listen_for_peers`, since devices form a mesh that needs members that answer. "Let other devices connect", under Advanced in the Sync section, is on by default and turns it off; every call on it is sealed between two devices of the group, and a device outside the group can only ask to link. The MCP endpoint on 127.0.0.1 is likewise a setting.
 * A run on a test data file uses a socket of its own, so it never reaches the user's daemon.
 
 Starting and stopping a local daemon:
 
-* Opening the app starts the local daemon when "This computer" is chosen and none is running. The daemon runs on Electron's own binary as Node (`ELECTRON_RUN_AS_NODE`), so the package ships no second runtime. Its output goes to `~/.local/state/<app>/daemon.log`.
+* Opening the app starts the local daemon when none is running. The daemon runs on Electron's own binary as Node (`ELECTRON_RUN_AS_NODE`), so the package ships no second runtime. Its output goes to `~/.local/state/<app>/daemon.log`.
 * One daemon runs per user and data file. A second one finds the socket answering and exits.
 * `<app> --daemon` starts only the daemon. A "Start at login" setting, on by default, writes an XDG autostart entry that runs it.
 * Closing the window ends only the window. The tray icon, where the app has one, keeps the main process open. The daemon keeps running until the user stops it from Settings or the tray, or turns off "Keep running in the background", after which it stops once the last window has closed.
 * The daemon sends the app's desktop notifications, as [Notifications](#notifications) sets out.
 
-The shared pieces are in X-App: `local_daemon` for the socket, the calls over it, the events and starting the daemon, `connections`, `daemon_link` and `daemon_router` for the list of daemons and a main process that forwards to the chosen one, `server/call_table` for serving a table of calls on it, `autostart` for the login entry, `electron/tray` for the tray icon, and `agent/scheduled_notices` for reminders due at set moments.
+The shared pieces are in X-App: `local_daemon` for the socket, the calls over it, the events and starting the daemon, `server/call_table` for serving a table of calls on it, `autostart` for the login entry, `electron/tray` for the tray icon, and `agent/scheduled_notices` for reminders due at set moments.
 
 ## APIs and MCP
 
@@ -185,9 +184,9 @@ Account pages:
 
 Devices and programs:
 
-* Sync needs no account: paired devices know each other by their keys, as [Sync](#settings-sync-backups-and-history) sets out. A daemon's users, sessions and tokens stay on that daemon and never sync.
+* Sync needs no account: linked devices know each other by their keys, as [Sync](#settings-sync-backups-and-history) sets out. A daemon's users, sessions and tokens stay on that daemon and never sync.
 * A program uses a token made on Your account, read-only unless the user unticks that, sent as `Authorization: Bearer <token>`. A token cannot change the account it belongs to.
-* A token made when a desktop or phone app signs in to a daemon it connects to is a device's token, and one made on Your account is a program's token. X-App `server/account_store` keeps the difference as the token's `kind`, and `server/viewers`' `is_user_or_device` tells the user at the page or on one of their devices from a program. See [APIs and MCP](#apis-and-mcp) for the calls only the user may make.
+* A token made when a desktop or phone app signs in to a server to sync with it is a device's token, and one made on Your account is a program's token. X-App `server/account_store` keeps the difference as the token's `kind`, and `server/viewers`' `is_user_or_device` tells the user at the page or on one of their devices from a program. See [APIs and MCP](#apis-and-mcp) for the calls only the user may make.
 
 ## Settings, sync, backups and history
 
@@ -201,12 +200,17 @@ Settings:
 
 Sync:
 
-* Every copy of an app's data syncs with the others, so the data is the same everywhere and each copy keeps working offline: a desktop daemon, a daemon on a server and a phone's offline copy are peers, and none is the one the others sync through. A portal app, whose one daemon is the only copy, has nothing to sync. Sync goes through X-App: `create_sync_engine` on the app's store and `create_sync_peer` on every copy. An app does not write its own sync, sync its database file through a file-sync tool, or use a CRDT library.
-* Devices sync only once paired. The device the other can reach shows a one-time pairing code, and the other enters it. The group's device list travels with sync, so a new device is introduced to the rest, and a device removed on one is refused by all.
-* Every call between two devices is sealed with both devices' keys, so it needs no account or token, and travels over https only. A daemon on a server answers its peers through `register_sync_peer_routes` at `/api/sync/peer`, left open in its sign-in, and names the address they reach it at in its config's `sync_address`. A desktop daemon answers them over https through `keep_listening_for_peers` once "Let other devices connect" is on, shown with `PeerListeningSettings` in its Sync section with its certificate's fingerprint, and finds paired devices on its network either way. Its certificate is its own, made once and self-signed. A phone reaches out to the others.
+* Every copy of an app's data syncs with the others, so the data is the same everywhere and each copy keeps working offline: a desktop daemon, a daemon on a server and a phone's offline copy are peers, and none is the one the others sync through, and any two that reach each other sync directly. Every app keeps a copy on every device it runs on, including apps that manage other machines. Sync goes through X-App: `create_sync_engine` on the app's store and `create_sync_peer` on every copy. An app does not write its own sync, sync its database file through a file-sync tool, or use a CRDT library.
+* The first start offers where the data lives: this device only (the default), your server, or your devices with no server (under Advanced), then asks for the device's name, filled in from the host name.
+* Signing in to a server is what links a device to it: the app lists servers found on the local network with Enter address manually below, the server's own sign-in page opens, and the server gives the device a token of its own and adds it to the sync group at once. There is no second pairing step. Signing out stops syncing and keeps the data.
+* Devices form a mesh: every device answers the others, a phone while the app is open and while its foreground service runs, and a server is one more always-on member rather than a hub. Devices find each other by mDNS, a phone through a Capacitor mDNS plugin, or by a QR code holding the address.
+* To link another device, it is enough that the new device and any one member reach each other, in either direction; the request travels the mesh from there. Every linked device shows the request; both devices then show the same short code, seven emoji or three groups of four digits, derived from both devices' keys, and once the user presses Accept on both the new device is linked with nothing more asked, as verifying a session in Element works. The new device commits to its one-time key before seeing the other's, so the relay cannot fake a match. Nobody copies or types a code from one device to another.
+* On a server with several users, each user's devices form a sync group of their own and sync only that user's rows. Data people share lives in a shared space with a list of members, and only the members' devices sync it.
+* The group's device list travels with sync, so a new device is introduced to the rest, and a device removed on one is refused by all.
+* Every call between two devices is sealed with both devices' keys, so it needs no account or token, and travels over https only. A daemon on a server answers its peers through `register_sync_peer_routes` at `/api/sync/peer`, left open in its sign-in, and names the address they reach it at in its config's `sync_address`. A desktop daemon answers them over https through `keep_listening_for_peers` unless "Let other devices connect" is turned off, shown with `PeerListeningSettings` in its Sync section with its certificate's fingerprint, and finds paired devices on its network either way. Its certificate is its own, made once and self-signed. A phone answers them over https from the app and its foreground service, with a certificate of its own made the same way.
 * Copies always merge, the newest write of each value winning, so nothing asks which copy to keep. Rows whose keys match are one row on every device.
 * A device keeps its keys and paired devices through `file_sync_storage` on the desktop and a server and `local_sync_storage` on a phone, never in the synced data. Settings that belong to one device are listed in the engine's `local_keys` or `local_columns`.
-* The device's bridge answers the `SyncDeviceMethods` through `sync_device_methods`. Its settings page shows `SyncSettings` under a section called "Sync": this device, each paired device with Remove, the pairing code to show, and the field to enter one. On a server, an admin sees the same section for the server's own copy in the browser, through the server's pairing calls under `/api/sync/`, which only an admin may make; nobody else sees it.
+* The device's bridge answers the `SyncDeviceMethods` through `sync_device_methods`. Its settings page shows `SyncSettings` under a section called "Sync", the only place devices and servers are set up: the status, this device, the server and the other devices, each with when and how it was last reached, Sync now and Remove, the server signed in to with Sign out or Sign in to a server, Link a device, and folded under Advanced the no-server choice, "Let other devices connect", the port and trusted certificates. There is no Connections section. On a server, an admin sees the same section for the server's own copy in the browser, through the server's pairing calls under `/api/sync/`, which only an admin may make; nobody else sees it.
 * Every app that syncs shows `SyncButton` first in its sidebar's foot (the `Shell`'s `sidebar_foot`) on every device that syncs: whether the device is synced and how many changes wait to go out, syncing on a click, or opening the Sync settings when sync failed. It is always shown: while no device is paired its label says "Sync not set up" and a click opens the Sync settings. A browser shows none, and an app does not draw its own.
 * A paired device whose https certificate this device refuses, such as a desktop's or a home server's self-signed one, is reached only after the user reviews and trusts it, through X-App's certificates; the fingerprint the dialog shows is checked against the one the other device's Sync section shows. The dialog shows the certificate and what is wrong with it, and trusts that exact certificate for that host alone. The desktop keeps them with `create_certificate_trust`, honours them with `trust_in_session`, and sends sync through `trusting_fetch`. A phone uses `phone_certificates`, whose plugin lets the WebView through. The page places `SyncCertificatePrompt` once and lists `TrustedCertificates` in the Sync section. An app never turns certificate checks off, trusts a whole authority for every host, or writes its own certificate handling.
 
@@ -329,7 +333,7 @@ Every app tells its user what they need to know while it is not in front of them
 Where notifications come from:
 
 * The daemon or the server decides when to notify, never the page, so notifications arrive with every window closed.
-* On the desktop they are shown through X-App's `agent/desktop_notify`: by the local daemon, or by the desktop app's main process for a remote daemon it is connected to. Clicking one opens the app's link for the item, which opens the window on it.
+* On the desktop they are shown through X-App's `agent/desktop_notify`: by the local daemon. Clicking one opens the app's link for the item, which opens the window on it.
 * On a phone, the page hands them to the operating system ahead of time through Capacitor's local notifications, wrapped in X-App, so they arrive while the app is closed.
 * A server sends them through the channels of X-App's `server/notify`: ntfy, a webhook, mail and Apprise. A channel's password or token is read from a file, never kept in the app's settings.
 * A notification about an item has a key, so a newer one about the same item replaces the old one instead of piling up.
@@ -595,7 +599,7 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] Started from `x-app-new`, or laid out as it writes: `src/app.ts`, `src/features/`, `src/server|web|agent|shared`, plus `src/daemon|main|preload` for desktop, `tests/`, `docs/`, `nix/`.
 * [ ] The server, daemon, desktop, preload and page entry points are X-App's `run_server`, `run_daemon`, `run_desktop`, `run_preload` and `render_app`, given the app's `define_app`; no copy of a base file.
 * [ ] The app ships on the web, the desktop and Android from one `src/web` tree, or its `README.md` names the limit that rules a target out.
-* [ ] All of the app's work runs in one daemon that runs on any host; the web, desktop and Android apps are UIs that connect to a local or a remote daemon, and a portal app's UIs connect only to a remote one.
+* [ ] All of the app's work runs in one daemon that runs on any host; every UI talks only to the daemon on its own machine, and work bound to another machine is asked for through signed request rows.
 * [ ] The root `tsconfig.json` references one `config/tsconfig.<target>.json` per target, each extending `config/tsconfig.base.json` and X-App's preset; the Vite and Vitest configs sit in `config/` too.
 * [ ] Scripts `dev:server`, `dev:web`, `build`, `start`, `test`, `coverage`, `lint` exist and use the standard commands.
 * [ ] `config.example.json` runs the app as it stands.
@@ -606,7 +610,7 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] An app with calls or settings that only the user may change marks them `page_only`.
 * [ ] The app answers `list_item_kinds`, `search_items`, `get_items` and `list_item_changes`, and `get_item_texts` when its items have text beyond their snippet, and its item links are `x-<app>://<kind>/<id>`.
 * [ ] A Settings page in the sidebar's foot, with Users and Tokens sections for an admin, and a History page in the sidebar.
-* [ ] Every copy of the data syncs with the others as a paired peer through the X-App sync modules.
+* [ ] Every device keeps its own copy, which syncs with the others as a linked peer through the X-App sync modules; there is no Connections section.
 * [ ] An app that syncs shows `SyncButton` in its sidebar's foot on every device that syncs.
 * [ ] A server with a self-signed or untrusted certificate is reached only after the user trusts it, through the X-App certificate modules.
 * [ ] Data is backed up daily through the X-App backups, before every replace, with a Backups section in settings.

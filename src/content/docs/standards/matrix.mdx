@@ -39,19 +39,19 @@ ai-readiness, MOSAIC, X-Login and X-Plymouth.
 
 ### X-Budget
 
-- Daemon + UI: the server is its daemon, but the desktop app keeps its own store in Electron's main process instead of connecting to a local or remote daemon.
+- Daemon + UI: the server is its daemon, but the desktop app keeps its own store in Electron's main process instead of a local daemon.
 - Import + Export: each budget exports and imports as JSON; no CSV and no settings file.
 - Plugins, Notifications: not started.
 
 ### X-Fitness
 
-- Daemon + UI: the desktop's local daemon and the server are separate programs, and the desktop app cannot connect to a remote daemon.
+- Daemon + UI: the desktop's local daemon and the server are separate programs.
 - Import + Export: imports Liftosaur's files only; nothing of its own exports.
 - Plugins, Notifications: not started.
 
 ### X-Media-Tracker
 
-- Daemon + UI: the server is its daemon, but the desktop app keeps its own store in Electron's main process instead of connecting to a local or remote daemon.
+- Daemon + UI: the server is its daemon, but the desktop app keeps its own store in Electron's main process instead of a local daemon.
 - Notifications: book alerts go out through ntfy, a webhook and mail; no desktop or phone
   notifications and no Notifications settings section.
 
@@ -90,7 +90,7 @@ ai-readiness, MOSAIC, X-Login and X-Plymouth.
 
 ### X-Tasks
 
-- Daemon + UI: the desktop's local daemon and the server are separate programs, and the desktop app cannot connect to a remote daemon.
+- Daemon + UI: the desktop's local daemon and the server are separate programs.
 - API + MCP: its own MCP server on a port of its own, not `api_spec`, and no `/api/openapi.json`.
 - Import + Export: the worklog saves to a file; nothing else exports or imports.
 - Plugins: not started.
