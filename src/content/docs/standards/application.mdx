@@ -275,7 +275,7 @@ Adding to X-App:
 * Code that a second app needs moves into X-App, in a branch of X-App, and the app then imports it. The app does not keep a fork or a patched copy.
 * Every reusable UI element, widget and pattern an app has moves into X-App as the app is next touched, and every reusable style into Halon. Only what no other app could use stays in the app.
 * Before an app adds a widget, it looks in X-App; a near match is extended there rather than copied.
-* Two apps holding the same piece is a defect: whoever finds it moves it into X-App, or lists it in X-App's `docs/TODO.md`.
+* Two apps holding the same piece is a defect: whoever finds it moves it into X-App, or opens an issue in X-App for it.
 * A module is one file per concern under a subpath: `server/...`, `agent/...`, `web/...`, `<name>.ts` at the top for plain helpers.
 * A module imports nothing from an app.
 * A widget has a test beside its behaviour and a short entry in the X-App README table.
@@ -409,8 +409,18 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 * Tests live in `tests/` and are named for the behaviour they cover: `tests/scheduler.test.ts` for `src/server/scheduler.ts`. A change to behaviour changes a test in the same commit.
 * Secrets never sit in the repo, in config examples or in logs. A config names a file that holds the secret.
 * Licence: GPL-3.0-or-later in `package.json` and in `LICENSE`.
-* Commits use Conventional Commits (`feat(web): ...`, `fix(agent): ...`, `refactor: ...`). A breaking change uses `!`. A commit made with a tool's help carries an `Assisted-by` trailer naming it.
+* Commits use Conventional Commits (`feat(web): ...`, `fix(agent): ...`, `refactor: ...`). A breaking change uses `!`. A pull request's title is a Conventional Commit too, since a squash merge makes it the commit on `main` and the release notes are built from it. A commit made with a tool's help carries an `Assisted-by` trailer naming it.
 * The dev environment is the Nix flake or shell. `nix-shell nix/shell.nix` (or `nix develop ./nix`) gives Node and the tools the tests need.
+
+## Planning and tracking
+
+* Every piece of work, from a bug to a feature or a chore, is a GitHub issue in the app's repository. Nothing waits in a to-do file, a roadmap checkbox or a code comment: a `TODO` in code names its issue.
+* An issue describes the app, not anyone's use of it. It says what the app should do and why that helps any user, with no host or device names, addresses, paths under a home folder, people's names or details of a private deployment. A bug is reproduced in generic terms, with sample data.
+* Issues use the repository's issue forms (bug, feature, chore) and carry labels: one type (`bug`, `enhancement`, `chore`) and one or more `area:*` labels for the part of the app. Milestones come in once the app releases versions, one per planned minor version.
+* Two checks keep private details out of issues, as an issue is public the moment it is posted. A list of private terms lives outside every repository, so the list itself is never published: a local hook checks issue, comment and pull request text against it before the `gh` call that posts it, and the organization's `issue-privacy` workflow checks every new or edited issue and comment against the copy in the organization's `PRIVATE_TERMS` secret, labelling a match `needs-privacy-review` and hiding it without naming the term.
+* `ROADMAP.md` holds the app's long-term direction only: a few high-level themes, each a short paragraph that links the issues or the search for its label. It has no checkboxes and no finished work.
+* There is no `CHANGELOG.md`. What shipped is in the GitHub release notes, which X-App's `app-release` action builds from the Conventional Commit titles since the previous release: `feat` under Added, `fix` under Fixed, `perf` and `refactor` under Changed and a `!` under Breaking, leaving out `chore`, `ci`, `build`, `test`, `docs` and merge commits. The README links the Releases page.
+* A feature another app could use is an issue in X-App (or X-Themes for styling) as well, linked from the app's issue.
 
 ## Testing, CI and delivery
 
@@ -468,7 +478,7 @@ Where it runs:
 * Local runs cover only the files changed, plus one `npm run coverage` before a pull request to commit a raised floor. CI runs the whole suite.
 * CI is one GitHub Actions workflow, `.github/workflows/ci.yml`, on push to `main`, on pull requests and on `workflow_dispatch`: Node 24, `npm ci`, `npm run build`, `npm run coverage`, a check that the run changed no file, so a raised floor is committed, `npm run lint`. An app's `ci` job runs these as X-App's `app-ci` action, and its `nix` job X-App's `app-nix` action, which runs `nix build ./nix#default` and the app's other packages, since that package is what gets deployed. Being actions, not reusable workflows, they keep the job names `ci` and `nix` the ruleset requires. X-App's own CI runs the same steps.
 * A pull request fails when coverage drops below the floor, and when it raises coverage past the floor without committing the new one.
-* `main` takes changes only through pull requests whose CI passes: a "Protect main" ruleset blocks deletion and force pushes, requires a pull request, and requires the CI job and the `nix` job, and the repository allows auto-merge.
+* `main` takes changes only through pull requests whose CI passes: a "Protect main" ruleset blocks deletion and force pushes, requires a pull request, and requires the CI job and the `nix` job without requiring the branch to be up to date, and sends pull requests through a merge queue that squashes them; the CI workflow also runs on `merge_group` so the queue gets its checks, and the repository allows auto-merge.
 * Dependabot keeps the npm dependencies current: `.github/dependabot.yml` has a weekly `npm` entry with two groups, `x-tech` for `@x-tech-laboratories/*`, so the Halon peer of X-App moves with it, and `npm` for third-party patch and minor updates; a third-party major update comes in its own pull request. The entry exempts `@x-tech-laboratories/*` from Dependabot's cooldown (`cooldown: exclude: ["@x-tech-laboratories/*"]`), which would otherwise hold back every release for three days; revisit that once X-App stabilizes and releases slow down. X-App carries the same file.
 * `.github/workflows/dependabot-auto-merge.yml` reads each Dependabot pull request with `dependabot/fetch-metadata` and turns on auto-merge for the `x-tech` group at any version and for third-party patch and minor updates, so they merge once the required checks pass. Third-party major updates are merged by hand. An app that publishes on push to `main` lets its scheduled rebuild publish merged bumps, since a merge made with the workflow's token starts no push workflow.
 * An app whose flake packages npm dependencies builds them with nixpkgs' `importNpmLock` (`npmDeps = importNpmLock { npmRoot = ../.; }` and `npmConfigHook = importNpmLock.npmConfigHook`), so there is no `npmDepsHash` to keep in step with `package-lock.json`.
@@ -537,7 +547,7 @@ Delivery:
 
 * Every push to `main` builds every target the app ships in CI, once its tests pass, and publishes them as the latest GitHub release: the Android package where the app has a phone app, and the AppImage and Flatpak bundle where it has a desktop app, beside the web build and server package that its `nix` job builds.
 * Each release is named `v<version>.<run>`, the package's version and the CI run's number, so Obtainium and other updaters see every push as newer, and the Android package's version name is the same.
-* X-App's actions do the work: `app-android` with `release: push` builds the Android package, signed with the organization's one release key, kept in the organization's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets every repository reads, which X-App's `x-app-android-key --org` made once, so a new app needs no key of its own; `app-linux` builds the AppImage and Flatpak bundle from `config/electron-builder.mjs` on X-App's `electron_builder_config` preset; and `app-release` publishes what they built. A push without the signing key fails rather than publish an unsigned package.
+* X-App's actions do the work: `app-android` with `release: push` builds the Android package, signed with the organization's one release key, kept in the organization's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets every repository reads, which X-App's `x-app-android-key --org` made once, so a new app needs no key of its own; `app-linux` builds the AppImage and Flatpak bundle from `config/electron-builder.mjs` on X-App's `electron_builder_config` preset; and `app-release` publishes what they built, with release notes made from the Conventional Commit titles since the previous release (see [Planning and tracking](#planning-and-tracking)). A push without the signing key fails rather than publish an unsigned package.
 * Releases are made by CI only, never from a developer's machine, so every release is built from a commit that passed its tests.
 * A library publishes its package from its version tag the same way.
 
@@ -621,8 +631,9 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] Tests exist for the behaviour that is written, and `oxlint` is clean.
 * [ ] A CI workflow exists (`.github/workflows/ci.yml`, its `ci` and `nix` jobs running X-App's `app-ci` and `app-nix` actions) and checks coverage against a floor in `config/vitest.config.ts` that only rises, builds every target on each push to `main` and publishes them as that push's release, with the Android package and the AppImage and Flatpak bundle where the app has them, and a flake that packages npm dependencies reads them with `importNpmLock` and is built by a `nix` job.
 * [ ] `.github/dependabot.yml` updates npm dependencies weekly in the `x-tech` and `npm` groups, with `@x-tech-laboratories/*` exempt from the cooldown, and `dependabot-auto-merge.yml` merges the `x-tech` group and third-party patch and minor updates once the required checks pass.
-* [ ] `main` has the "Protect main" ruleset with the CI and `nix` checks required, and the repository allows auto-merge.
+* [ ] `main` has the "Protect main" ruleset with the CI and `nix` checks required, branches not required to be up to date, and a merge queue that squashes; the CI workflow also runs on `merge_group`, and the repository allows auto-merge.
 * [ ] A rendered test exists for each widget the app adds.
 * [ ] No app-level copy of an X-App widget, and no reusable UI element, widget, pattern or style left in the app that belongs in X-App or Halon.
-* [ ] Commits are Conventional Commits.
+* [ ] Commits and pull request titles are Conventional Commits.
+* [ ] Work is tracked in GitHub issues with the issue forms and `area:*` labels, `ROADMAP.md` holds only long-term direction, and there is no `CHANGELOG.md`.
 * [ ] Any deviation from this document is written in the README with its reason.
