@@ -415,9 +415,8 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 ## Planning and tracking
 
 * Every piece of work, from a bug to a feature or a chore, is a GitHub issue in the app's repository. Nothing waits in a to-do file, a roadmap checkbox or a code comment: a `TODO` in code names its issue.
-* An issue describes the app, not anyone's use of it. It says what the app should do and why that helps any user, with no host or device names, addresses, paths under a home folder, people's names or details of a private deployment. A bug is reproduced in generic terms, with sample data.
-* Issues use the repository's issue forms (bug, feature, chore) and carry labels: one type (`bug`, `enhancement`, `chore`) and one or more `area:*` labels for the part of the app. Milestones come in once the app releases versions, one per planned minor version.
-* Two checks keep private details out of issues, as an issue is public the moment it is posted. A list of private terms lives outside every repository, so the list itself is never published: a local hook checks issue, comment and pull request text against it before the `gh` call that posts it, and the organization's `issue-privacy` workflow checks every new or edited issue and comment against the copy in the organization's `PRIVATE_TERMS` secret, labelling a match `needs-privacy-review` and hiding it without naming the term.
+* An issue is about the app, not about anyone's own use of it. Work that belongs to the maintainer's own setup or deployment is not an issue: moving to-dos into issues, such work goes back to the maintainer to track elsewhere.
+* Issues carry GitHub's default labels (`bug`, `enhancement`, `documentation`, `question` and the rest) plus `chore` for maintenance users do not see and `security`. Milestones come in once the app releases versions, one per planned minor version.
 * `ROADMAP.md` holds the app's long-term direction only: a few high-level themes, each a short paragraph that links the issues or the search for its label. It has no checkboxes and no finished work.
 * There is no `CHANGELOG.md`. What shipped is in the GitHub release notes, which X-App's `app-release` action builds from the Conventional Commit titles since the previous release: `feat` under Added, `fix` under Fixed, `perf` and `refactor` under Changed and a `!` under Breaking, leaving out `chore`, `ci`, `build`, `test`, `docs` and merge commits. The README links the Releases page.
 * A feature another app could use is an issue in X-App (or X-Themes for styling) as well, linked from the app's issue.
@@ -635,5 +634,5 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] A rendered test exists for each widget the app adds.
 * [ ] No app-level copy of an X-App widget, and no reusable UI element, widget, pattern or style left in the app that belongs in X-App or Halon.
 * [ ] Commits and pull request titles are Conventional Commits.
-* [ ] Work is tracked in GitHub issues with the issue forms and `area:*` labels, `ROADMAP.md` holds only long-term direction, and there is no `CHANGELOG.md`.
+* [ ] Work is tracked in GitHub issues with the default labels plus `chore` and `security`, `ROADMAP.md` holds only long-term direction, and there is no `CHANGELOG.md`.
 * [ ] Any deviation from this document is written in the README with its reason.
