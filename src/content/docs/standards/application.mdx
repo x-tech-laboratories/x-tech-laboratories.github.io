@@ -345,6 +345,19 @@ In the page:
 
 An app with nothing to tell its user while it is closed writes so in its `README.md`.
 
+## Common features
+
+Every app offers these the same way, through X-App's building block for each. Until a block ships, its X-App issue tracks which apps have it.
+
+* A window lists every keyboard shortcut the app registers, opened from a menu and a key.
+* A read or write that fails shows an error with a retry and rolls back what the page showed early; nothing fails silently.
+* Deleting an item moves it to a Trash, where it can be restored alone or with the rest, until the Trash is emptied.
+* The app's `x-<app>://` links can act, such as adding an item, as well as open things; an action that writes asks first.
+* The desktop app offers launcher shortcuts for its main actions and can start hidden in the tray.
+* The app shows a count that matters to it, such as items due or unread, on its icon.
+* User and developer docs are published to the repository's GitHub Pages.
+* All text the user sees can be translated, through X-App's message catalogue and language setting.
+
 ## Repository layout and scripts
 
 Reference layout (as `x-app-new` writes it):
@@ -634,5 +647,6 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] A rendered test exists for each widget the app adds.
 * [ ] No app-level copy of an X-App widget, and no reusable UI element, widget, pattern or style left in the app that belongs in X-App or Halon.
 * [ ] Commits and pull request titles are Conventional Commits.
+* [ ] The common features are in place: a shortcuts window, errors shown on failed calls, a Trash, acting `x-<app>://` links, launcher shortcuts and starting in the tray, a count on the icon, docs on GitHub Pages and translatable text.
 * [ ] Work is tracked in GitHub issues with the default labels plus `chore` and `security`, `ROADMAP.md` holds only long-term direction, and there is no `CHANGELOG.md`.
 * [ ] Any deviation from this document is written in the README with its reason.
