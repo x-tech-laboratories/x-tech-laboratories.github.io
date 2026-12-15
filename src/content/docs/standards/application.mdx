@@ -81,7 +81,7 @@ The daemon:
 * The daemon is one plain Node program in `src/server`, with no Electron in it. It owns everything that can run without a screen: the store and its migrations, accounts, the API and MCP, sync, backups, history, plugins, notifications, and scheduled and background work.
 * A feature goes in the daemon unless it cannot run there. Work that runs on a timer, such as a reminder, never lives in a UI.
 * It serves the web page, the app's calls and their change events, `/api/openapi.json` and `/api/mcp`. One set of handlers answers every UI, wherever it runs.
-* On a server it runs headless, from the app's NixOS module or `npm start`, listening on a network address behind the X-App sign-in, over https or behind a reverse proxy.
+* On a server it runs headless, from the app's NixOS module or `npm start`, serving its web UI over https behind its owner's password, or behind a reverse proxy. For sync it is one more device of its owner's, always on, linked with Link a device like any other; it is not a hub.
 * On a desktop it runs as the app's local daemon, set out below.
 
 The UIs:
@@ -105,7 +105,7 @@ Work that belongs to the device:
 How a local daemon talks:
 
 * It serves the same calls over HTTP on a Unix socket, `$XDG_RUNTIME_DIR/<app>/daemon.sock`, readable by its user alone, so a UI on the same machine needs no sign-in.
-* It opens one network port for sync, through `listen_for_peers`, since devices form a mesh that needs members that answer. "Let other devices connect", under Advanced in the Sync section, is on by default and turns it off; every call on it is sealed between two devices of the group, and a device outside the group can only ask to link. The MCP endpoint on 127.0.0.1 is likewise a setting.
+* It opens one network port for sync, the app's `ports.peer` (from 10000 to 32767, changed with `<PREFIX>_PEER_PORT` or in Settings), on TCP and UDP: its js-libp2p node, since devices form a mesh that needs members that answer. "Let other devices connect", under Advanced in the Sync section, is on by default and turns it off; every call on it is sealed between two devices of the group, and a device outside the group can only ask to link. On NixOS, `syncPort` sets it and `openFirewall` opens it. The MCP endpoint on 127.0.0.1 is likewise a setting.
 * A run on a test data file uses a socket of its own, so it never reaches the user's daemon.
 
 Starting and stopping a local daemon:
@@ -162,31 +162,31 @@ Every app whose users sign in does it the same way, so a user meets one sign-in 
 
 Who signs in:
 
-* Users have a name and password. The users in the accounts file (`<APP>_PASSWORD_HASH_FILE`, one `name:hash` line each, written by `npm run hash-password`) are admins, and the page cannot change their role or password. Admins add every other user under Settings → Users.
-* Users, sessions and tokens are kept in the app's own SQLite database, so a restart signs no one out.
-* Roles are the app's own, ordered from least to most able, with the last role managing users. An app that grants more than everything or nothing gives its own access rules and an editor for them.
-* Single sign-on through an OpenID Connect provider (`<APP>_OIDC_*`) and a trusted reverse proxy's user header are optional. Both sign in only users an admin has added.
+* An install has one owner, with a password and nothing else: no user names, no roles and no list of users. The password comes from the accounts file (`<APP>_PASSWORD_HASH_FILE`, written by `npm run hash-password`) where there is one, and the page cannot change it; otherwise the owner sets it under Settings. Each person runs their own install.
+* Sessions and tokens are kept in the app's own SQLite database, so a restart signs no one out.
+* An app does not add users, roles or access rules of its own.
+* Single sign-on through an OpenID Connect provider (`<APP>_OIDC_*`) and a trusted reverse proxy's user header are optional. Both sign in only the identity named in the accounts file.
 * An app does not use one shared secret for browsers or devices.
 
 The sign-in page:
 
-* `SignInForm` asks for the user name and password. Once the password is right, and only if the user has turned on a second factor, it asks for the code from an authenticator app or a recovery code.
-* A "Keep me signed in" box is unticked by default. Unticked, the session ends when the browser closes; ticked, it lasts until the user or an admin signs it out, or the cookie is cleared. The server can bound both lengths (`session_seconds`, `remembered_seconds`).
-* After five wrong tries from one address for one name, that pair waits a few minutes.
+* `SignInForm` asks for the password. Once the password is right, and only if the user has turned on a second factor, it asks for the code from an authenticator app or a recovery code.
+* A "Keep me signed in" box is unticked by default. Unticked, the session ends when the browser closes; ticked, it lasts until the owner signs it out, or the cookie is cleared. The server can bound both lengths (`session_seconds`, `remembered_seconds`).
+* After five wrong tries from one address, that address waits a few minutes.
 
-Words: the app says "Sign in" and "Sign out", never "Log in" or "Log out", and "Keep me signed in". Refusals read "Wrong name or password." and "Too many tries; wait a few minutes."
+Words: the app says "Sign in" and "Sign out", never "Log in" or "Log out", and "Keep me signed in". Refusals read "Wrong password." and "Too many tries; wait a few minutes."
 
 Account pages:
 
-* The sidebar's foot shows the signed-in user's name, linked to Your account, with a Sign out button beside it, between the theme and Settings (the `Shell`'s `user`, `user_href`, `on_logout` and `settings`).
-* Your account (`AccountView`) lets each user change their password, turn the second factor on or off, see where they are signed in and sign any of those out, and make and revoke tokens.
-* Users, shown only to admins, is the Users and Tokens sections of the settings page (`users_settings`), not a page or sidebar row of its own. It adds, edits and removes users, resets a second factor, signs a user out everywhere and lists every user's tokens. Changing a user's role, access or password signs them out everywhere.
+* The sidebar's foot shows Your account, with a Sign out button beside it, between the theme and Settings (the `Shell`'s `user`, `user_href`, `on_logout` and `settings`).
+* Your account (`AccountView`) lets the owner change the password, turn the second factor on or off, see where they are signed in and sign any of those out, and make and revoke tokens.
+* There is no Users page.
 
 Devices and programs:
 
-* Sync needs no account: linked devices know each other by their keys, as [Sync](#settings-sync-backups-and-history) sets out. A daemon's users, sessions and tokens stay on that daemon and never sync.
-* A program uses a token made on Your account, read-only unless the user unticks that, sent as `Authorization: Bearer <token>`. A token cannot change the account it belongs to.
-* A token made when a desktop or phone app signs in to a server to sync with it is a device's token, and one made on Your account is a program's token. X-App `server/account_store` keeps the difference as the token's `kind`, and `server/viewers`' `is_user_or_device` tells the user at the page or on one of their devices from a program. See [APIs and MCP](#apis-and-mcp) for the calls only the user may make.
+* Sync needs no account: linked devices know each other by their keys, as [Sync](#settings-sync-backups-and-history) sets out. A daemon's sessions and tokens stay on that daemon and never sync.
+* A program uses a token made on Your account, read-only unless the owner unticks that, sent as `Authorization: Bearer <token>`. A token cannot change the account it belongs to.
+* A token made when another web UI (Daemon settings, "Use another daemon…") signs in is a device's token, and one made on Your account is a program's token. X-App `server/account_store` keeps the difference as the token's `kind`. See [APIs and MCP](#apis-and-mcp) for the calls only the owner may make.
 
 ## Settings, sync, backups and history
 
@@ -194,25 +194,25 @@ An app's data is kept the same way in every app, so users get the same safety ev
 
 Settings:
 
-* Every app has a Settings page, the last row of the sidebar's foot (the `Shell`'s `settings`), drawn with `SettingsPage`: each feature's own sections, then those of Sync, Backups, Notifications, Import and export, and Plugins below, and for an admin on the server Users and Tokens. An app keeps no settings anywhere else, such as on a page of their own or in a dialog opened from outside the Settings page.
+* Every app has a Settings page, the last row of the sidebar's foot (the `Shell`'s `settings`), drawn with `SettingsPage`: each feature's own sections, then those of Sync, Backups, Notifications, Import and export, and Plugins below, Tokens, and Daemon settings folded at the end. An app keeps no settings anywhere else, such as on a page of their own or in a dialog opened from outside the Settings page.
 * A page's dashboards are part of the page, not settings: they are arranged from the page's own menu and stay out of the Settings page and the settings file.
 * A section that grows too cluttered to scan, such as one listing many sources, accounts or services each with its own keys, switches and actions, moves each group's controls into its own dialog opened from the Settings page. The section keeps one row per group: its name, a short status such as "Signed in" or "No key", and a button that opens the dialog. Each dialog holds every setting and action of that group and nothing else.
 
 Sync:
 
-* Every copy of an app's data syncs with the others, so the data is the same everywhere and each copy keeps working offline: a desktop daemon, a daemon on a server and a phone's offline copy are peers, and none is the one the others sync through, and any two that reach each other sync directly. Every app keeps a copy on every device it runs on, including apps that manage other machines. Sync goes through X-App: `create_sync_engine` on the app's store and `create_sync_peer` on every copy. An app does not write its own sync, sync its database file through a file-sync tool, or use a CRDT library.
-* The first start offers where the data lives: this device only (the default), your server, or your devices with no server (under Advanced), then asks for the device's name, filled in from the host name.
-* Signing in to a server is what links a device to it: the app lists servers found on the local network with Enter address manually below, the server's own sign-in page opens, and the server gives the device a token of its own and adds it to the sync group at once. There is no second pairing step. Signing out stops syncing and keeps the data.
-* Devices form a mesh: every device answers the others, a phone while the app is open and while its foreground service runs, and a server is one more always-on member rather than a hub. Devices find each other by mDNS, a phone through a Capacitor mDNS plugin, or by a QR code holding the address.
-* To link another device, it is enough that the new device and any one member reach each other, in either direction; the request travels the mesh from there. Every linked device shows the request; both devices then show the same short code, seven emoji or three groups of four digits, derived from both devices' keys, and once the user presses Accept on both the new device is linked with nothing more asked, as verifying a session in Element works. The new device commits to its one-time key before seeing the other's, so the relay cannot fake a match. Nobody copies or types a code from one device to another.
-* On a server with several users, each user's devices form a sync group of their own and sync only that user's rows. Data people share lives in a shared space with a list of members, and only the members' devices sync it.
+* Every copy of an app's data syncs with the others, so the data is the same everywhere and each copy keeps working offline: a desktop daemon, an always-on headless daemon and a phone's copy are peers, like Syncthing's devices, and none is the one the others sync through, and any two that reach each other sync directly. Every app keeps a copy on every device it runs on, including apps that manage other machines. Sync goes through X-App: `create_sync_engine` on the app's store and `create_sync_peer` on every copy. An app does not write its own sync, sync its database file through a file-sync tool, or use a CRDT library.
+* The first start asks for the device's name, filled in from the host name. The data lives on this device until another device is linked.
+* There is no server and no signing in to sync. A headless daemon on a server is one more device, linked with Link a device; its web UI shows its codes.
+* Devices form a mesh: every device answers the others, a phone while the app is open and while its foreground service runs. Daemons find each other by mDNS (libp2p's `_<app>._udp`), and a phone finds them through X-App's NsdManager plugin, which reads each daemon's WebRTC-Direct address from its `_<app>-sync._udp` announcement. A device can also be given a list of addresses, IPs, names or libp2p addresses tried in order, such as a home address before a VPN one, with automatic finding after them or turned off, as in Syncthing.
+* To link another device, it is enough that the new device and any one member reach each other, in either direction; the request travels the mesh from there. Either side may start: the new device asks, or a linked device invites a device it found, which then asks back. An invite grants nothing. Every linked device shows the request; both devices then show the same short code, seven emoji or three groups of four digits, derived from both devices' keys, and once the user presses Accept on both the new device is linked with nothing more asked, as verifying a session in Element works. The new device commits to its one-time key before seeing the other's, so the relay cannot fake a match. Nobody copies or types a code from one device to another.
+* One person's devices form one group. There are no per-user groups or shared spaces.
 * The group's device list travels with sync, so a new device is introduced to the rest, and a device removed on one is refused by all.
-* Every call between two devices is sealed with both devices' keys, so it needs no account or token, and travels over https only. A daemon on a server answers its peers through `register_sync_peer_routes` at `/api/sync/peer`, left open in its sign-in, and names the address they reach it at in its config's `sync_address`. A desktop daemon answers them over https through `keep_listening_for_peers` unless "Let other devices connect" is turned off, shown with `PeerListeningSettings` in its Sync section with its certificate's fingerprint, and finds paired devices on its network either way. Its certificate is its own, made once and self-signed. A phone answers them over https from the app and its foreground service, with a certificate of its own made the same way.
+* Daemons sync over js-libp2p: TCP between daemons, and WebRTC-Direct to a phone, whose page runs a libp2p node of its own and takes calls relayed through a daemon. Connections are encrypted with Noise and each device is known by its libp2p peer ID, so sync needs no https and no certificates to trust. Every call between two devices is also sealed with both devices' keys, so a relay cannot read it. A daemon keeps its node key and its WebRTC-Direct certificate beside its data, so its addresses stay the same across restarts. X-App's `peer_node` (daemons, desktop and headless alike) and `phone_mesh` (the phone's page) are the only sync transports.
 * Copies always merge, the newest write of each value winning, so nothing asks which copy to keep. Rows whose keys match are one row on every device.
 * A device keeps its keys and paired devices through `file_sync_storage` on the desktop and a server and `local_sync_storage` on a phone, never in the synced data. Settings that belong to one device are listed in the engine's `local_keys` or `local_columns`.
-* The device's bridge answers the `SyncDeviceMethods` through `sync_device_methods`. Its settings page shows `SyncSettings` under a section called "Sync", the only place devices and servers are set up: the status, this device, the server and the other devices, each with when and how it was last reached, Sync now and Remove, the server signed in to with Sign out or Sign in to a server, Link a device, and folded under Advanced the no-server choice, "Let other devices connect", the port and trusted certificates. There is no Connections section. On a server, an admin sees the same section for the server's own copy in the browser, through the server's pairing calls under `/api/sync/`, which only an admin may make; nobody else sees it.
+* The device's bridge answers the `SyncDeviceMethods` through `sync_device_methods`. Its settings page shows `SyncSettings` under a section called "Sync", the only place devices are set up: the status with Sync now, this device with Rename, the request and code rows, your devices, each with its kind, how and when it was last reached and a ⋯ menu with Edit… (its addresses) and Remove, Link a device, and folded under Advanced "Let other devices connect", the port and the Device ID. Which daemon a UI talks to is not part of it: that is Daemon settings, folded at the end of Settings, and it shares no addresses, ports or credentials with sync.
 * Every app that syncs shows `SyncButton` first in its sidebar's foot (the `Shell`'s `sidebar_foot`) on every device that syncs: whether the device is synced and how many changes wait to go out, syncing on a click, or opening the Sync settings when sync failed. It is always shown: while no device is paired its label says "Sync not set up" and a click opens the Sync settings. A browser shows none, and an app does not draw its own.
-* A paired device whose https certificate this device refuses, such as a desktop's or a home server's self-signed one, is reached only after the user reviews and trusts it, through X-App's certificates; the fingerprint the dialog shows is checked against the one the other device's Sync section shows. The dialog shows the certificate and what is wrong with it, and trusts that exact certificate for that host alone. The desktop keeps them with `create_certificate_trust`, honours them with `trust_in_session`, and sends sync through `trusting_fetch`. A phone uses `phone_certificates`, whose plugin lets the WebView through. The page places `SyncCertificatePrompt` once and lists `TrustedCertificates` in the Sync section. An app never turns certificate checks off, trusts a whole authority for every host, or writes its own certificate handling.
+* A web UI is always served over https, never plain http; a daemon with no certificate files makes its own, self-signed, once. A browser or the phone app meeting a daemon's web UI for the first time shows its certificate and fingerprint, checked against the one Daemon settings shows on that daemon, and trusts that exact certificate for that host alone. The desktop keeps them with `create_certificate_trust`; a phone uses `phone_certificates`. An app never turns certificate checks off, trusts a whole authority for every host, or writes its own certificate handling. Sync between devices never uses these certificates.
 
 Backups:
 
@@ -614,14 +614,14 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] `config.example.json` runs the app as it stands.
 * [ ] Depends on `@x-tech-laboratories/x-app` and `@x-tech-laboratories/halon`; no re-implemented sign-in, agent, formatting, widget or theme code.
 * [ ] Imports Halon's tokens and stylesheet once; `app.css` holds layout only.
-* [ ] Signing in uses the X-App accounts (`register_accounts`, `SignInForm`, `AccountView`, `users_settings`) and says "Sign in" and "Sign out"; agents use the X-App agent modules.
+* [ ] Signing in uses the X-App accounts (`register_accounts`, `SignInForm`, `AccountView`) and says "Sign in" and "Sign out"; agents use the X-App agent modules.
 * [ ] Every call has an `api_spec` entry, and the server answers it at `POST /api/call/<method>` and offers `/api/openapi.json` and `/api/mcp`.
 * [ ] An app with calls or settings that only the user may change marks them `page_only`.
 * [ ] The app answers `list_item_kinds`, `search_items`, `get_items` and `list_item_changes`, and `get_item_texts` when its items have text beyond their snippet, and its item links are `x-<app>://<kind>/<id>`.
-* [ ] A Settings page in the sidebar's foot, with Users and Tokens sections for an admin, and a History page in the sidebar.
-* [ ] Every device keeps its own copy, which syncs with the others as a linked peer through the X-App sync modules; there is no Connections section.
+* [ ] A Settings page in the sidebar's foot, with a Tokens section and Daemon settings folded at the end, and a History page in the sidebar.
+* [ ] Every device keeps its own copy, which syncs with the others as a linked peer through the X-App sync modules over js-libp2p, on a sync port from 10000 to 32767; there is no server and no Connections section.
 * [ ] An app that syncs shows `SyncButton` in its sidebar's foot on every device that syncs.
-* [ ] A server with a self-signed or untrusted certificate is reached only after the user trusts it, through the X-App certificate modules.
+* [ ] The web UI is served over https only; a daemon's self-signed certificate is reached only after the user trusts it, through the X-App certificate modules.
 * [ ] Data is backed up daily through the X-App backups, before every replace, with a Backups section in settings.
 * [ ] Items users edit keep a history through `create_history`, shown on the History page.
 * [ ] Every catalogue exports and imports as JSON and CSV, and all settings as one JSON file.
