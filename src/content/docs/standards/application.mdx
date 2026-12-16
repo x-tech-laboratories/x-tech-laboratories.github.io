@@ -194,7 +194,7 @@ An app's data is kept the same way in every app, so users get the same safety ev
 
 Settings:
 
-* Every app has a Settings page, the last row of the sidebar's foot (the `Shell`'s `settings`), drawn with `SettingsPage`: each feature's own sections, then those of Sync, Backups, Notifications, Import and export, and Plugins below, Tokens, and Daemon settings folded at the end. An app keeps no settings anywhere else, such as on a page of their own or in a dialog opened from outside the Settings page.
+* Every app has a Settings page, the last row of the sidebar's foot (the `Shell`'s `settings`), drawn with `SettingsPage`: each feature's own sections, then those of Sync, Backups, Notifications, Import and export, Tokens, and Daemon settings folded at the end. Plugins have a page of their own, not a section (see Plugins). An app keeps no settings anywhere else, such as on a page of their own or in a dialog opened from outside the Settings page.
 * A page's dashboards are part of the page, not settings: they are arranged from the page's own menu and stay out of the Settings page and the settings file.
 * A section that grows too cluttered to scan, such as one listing many sources, accounts or services each with its own keys, switches and actions, moves each group's controls into its own dialog opened from the Settings page. The section keeps one row per group: its name, a short status such as "Signed in" or "No key", and a button that opens the dialog. Each dialog holds every setting and action of that group and nothing else.
 
@@ -208,6 +208,7 @@ Sync:
 * One person's devices form one group. There are no per-user groups or shared spaces.
 * The group's device list travels with sync, so a new device is introduced to the rest, and a device removed on one is refused by all.
 * Daemons sync over js-libp2p: TCP between daemons, and WebRTC-Direct to a phone, whose page runs a libp2p node of its own and takes calls relayed through a daemon. Connections are encrypted with Noise and each device is known by its libp2p peer ID, so sync needs no https and no certificates to trust. Every call between two devices is also sealed with both devices' keys, so a relay cannot read it. A daemon keeps its node key and its WebRTC-Direct certificate beside its data, so its addresses stay the same across restarts. X-App's `peer_node` (daemons, desktop and headless alike) and `phone_mesh` (the phone's page) are the only sync transports.
+* Devices sync only while they hold the same data layout: each feature's layout version is its migration count, and any difference stops sync until every device runs the same version, each keeping its own edits meanwhile. There is no sync across versions.
 * Copies always merge, the newest write of each value winning, so nothing asks which copy to keep. Rows whose keys match are one row on every device.
 * A device keeps its keys and paired devices through `file_sync_storage` on the desktop and a server and `local_sync_storage` on a phone, never in the synced data. Settings that belong to one device are listed in the engine's `local_keys` or `local_columns`.
 * The device's bridge answers the `SyncDeviceMethods` through `sync_device_methods`. Its settings page shows `SyncSettings` under a section called "Sync", the only place devices are set up: the status with Sync now, this device with Rename, the request and code rows, your devices, each with its kind, how and when it was last reached and a ⋯ menu with Edit… (its addresses) and Remove, Link a device, and folded under Advanced "Let other devices connect", the port and the Device ID. Which daemon a UI talks to is not part of it: that is Daemon settings, folded at the end of Settings, and it shares no addresses, ports or credentials with sync.
@@ -251,6 +252,8 @@ X-App is the base every app is built on. Besides the shared modules and widgets,
 * `define_app` names the app, its port, its features, its pages, its notifications and its plugins. A feature brings its tables, migrations, calls, their `api_spec`, setting defaults and histories; a page brings a sidebar entry, a view and settings sections.
 * A page that shows charts declares a `dashboard`: the data sets it offers, any cards it draws itself and the dashboard it starts with. The base app draws its dashboards on the page, each person adds, arranges and removes them from the page's own menu, and they are kept per page with that person's account. An app draws no fixed charts of its own beside them.
 * `run_server(app)`, `run_daemon(app)`, `run_desktop(app)`, `run_preload(app)` and `render_app(app_pages)` are an app's entry points, one line each.
+* An app declares its UI as data and builds none of it in JSX: it describes its entities, forms (`FormSpec`), record tables (`entity_records`) and settings (`SettingSpec`), and X-App draws them. An app's own JSX is limited to its entry point and what no spec covers yet, and each such piece is a gap X-App closes. The plan is in X-App's [low-code](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code.md).
+* An entity owns its table: where an app uses Drizzle, `drizzle_table(entity)` generates the table, and `db:generate` producing no change shows the two match. An app does not write the same table by hand beside its entity.
 * An app changes the base through slots for the layout's parts and hooks on the server, the daemon and the desktop process. When it needs a hook that does not exist, X-App gains it; an app never keeps a copy of a base file.
 * X-App's presets carry the configs (`config/tsconfig/*.json` to extend, and `web_vite_config`, `android_vite_config`, `desktop_vite_config` and `vitest_config`), its flake's `lib` carries the Nix packages, module and shells, its `x-app-android` command makes and updates the Android project, and its composite actions (`app-ci`, `app-nix`, `app-android`, `app-dependabot-auto-merge`) carry CI, the Android release and Dependabot's auto-merge.
 * A new app starts from `npx x-app-new X-Foo`, which writes these few files once.
@@ -303,28 +306,33 @@ Versioning:
 
 ## Plugins
 
-Every app can be extended with plugins, the same way in every app, so a plugin author meets one manifest, one set of extension points and one settings page. Every app runs the X-App plugin host, even before anyone has written a plugin for it, and its own features that others could replace are written as bundled plugins. The modules are `plugins`, `plugin_folder` and `server/plugin_files` for any side of the app, and `web/plugin_imports` and `web/react/plugins` on the page. They are named in the [X-App README](https://github.com/x-tech-laboratories/X-App#readme).
+Every app can be extended with plugins, the same way in every app, so a plugin author meets one manifest, one set of extension points and one Plugins page, and a user meets one place to add, remove, view and configure them. Every app runs the X-App plugin host, even before anyone has written a plugin for it. The modules are `plugins`, `plugin_folder`, `plugin_install` and `server/plugin_files` for any side of the app, and `web/plugin_imports` and `web/react/plugins` on the page. They are named in the [X-App README](https://github.com/x-tech-laboratories/X-App#readme).
 
 What a plugin is:
 
-* A plugin is a plain object: a manifest (`id`, `name`, semver `version`, the `app` and `app_versions` it is meant for, the plugins it `requires` with their versions, and its `settings` fields) and a `start(context)`. An app does not write its own plugin manager, registry or manifest.
-* The app says once, in its shared types, what plugins may reach: its `hooks`, `providers`, `slots` and `services`. Plugins are written with `define_plugin<TheApp'sApi>`.
-* A plugin adds hooks, providers, commands, slot contents and settings only through its context. Everything it added is taken back when it stops, is turned off or fails to start. A plugin does not reach into the app any other way.
+* A plugin is a plain object: a manifest (`id`, `name`, semver `version`, its `kind`, the `app` and `app_versions` it is meant for, the plugins it `requires` with their versions, and its `settings` fields) and a `start(context)`. An app does not write its own plugin manager, registry, manifest, storage adapter or list of plugins.
+* The app says once, in its shared types, what plugins may reach: its `hooks`, `providers`, `slots` and `services`, and the plugin kinds it takes (`kinds`), such as title catalogues and importers, or video sources. Plugins are written with `define_plugin<TheApp'sApi>`.
+* A plugin adds hooks, providers, commands, slot contents and settings only through its context. Everything it added is taken back when it stops, is turned off, fails to start or is removed. A plugin does not reach into the app any other way.
+* A plugin is encapsulated: its settings and its controls (a model picker, a store's sign-in, an import button) live in the plugin and show in its dialog on the Plugins page, never on the app's own pages or settings sections.
 * Hooks are the app's own events, such as `task.created`, called with `host.call`. A throwing hook is reported through `on_error` and the rest still run, so a hook does not veto an action; the app reads a flag on the hook's argument for that. Providers are the app's named choices, such as X-Stream's `video_source`; the app picks one by id with `host.provider`.
+* Where users make many things of one type, such as X-Monitor's checks, the type is the plugin and the things are the app's own items made from it, kept and edited on the app's own page. One plugin is not added per item.
 * Plugins start after the plugins they require. A plugin meant for another app or app version is refused, and one whose requirement is missing waits and starts when it arrives.
 
 Where plugins come from:
 
-* Bundled plugins are added with `host.add` and need nothing else. An app's own features that others could replace, such as a video source or an importer, are written as bundled plugins.
-* Folder plugins are optional. Each subfolder of the app's plugins folder holds a `package.json` with `"type": "module"` and `"x-plugin": { "server": "dist/server.js", "web": "dist/web.js" }`, one bundled ESM file per side. The server, agent and desktop daemon read them with `load_plugin_folder`; the page gets its side from `register_plugin_files` and `load_plugin_modules`, after `share_modules` has handed over the page's React.
+* Built in, not baked in: the plugins an app ships are each a package of their own, added with `host.add` and loaded the same way as any other, and no app code imports or reaches into one directly. An app's own features that others could replace, such as a video source, a catalogue or an importer, are written as such plugins.
+* Added: the owner adds a plugin on the Plugins page from a `.zip` file or an https web address, and later from the shared X-Tech catalogue. The zip is a plugin folder (a `package.json` with its `x-plugin` entries) of at most 50 MB with no path leaving the folder. It is kept as a synced file named by its hash and listed in the synced `added_plugins` setting, so every device the owner links gets it and unpacks it into its plugins folder; Remove takes it off every device. Only folders an added plugin made are ever removed.
+* Folder plugins: each subfolder of the app's plugins folder holds a `package.json` with `"type": "module"` and `"x-plugin": { "server": "dist/server.js", "web": "dist/web.js" }`, one bundled ESM file per side. The server, agent and desktop daemon read them with `load_plugin_folder`; the page gets its side from `register_plugin_files` and `load_plugin_modules`, after `share_modules` has handed over the page's React.
 * A web folder plugin is imported from a `data:` URL, so the page's Content-Security-Policy has to allow `data:` scripts for it.
-* Folder plugins run with the app's full rights and are not sandboxed. The app's README says so, and only plugins the user chose to install are loaded. An app that wants third-party plugins from strangers asks first, since that needs a sandbox X-App does not have.
+* Added and folder plugins run with the app's full rights and are not sandboxed. The app's README says so, and only plugins the owner chose to add are loaded. An app that wants third-party plugins from strangers asks first, since that needs a sandbox X-App does not have.
 
 In the page:
 
-* The settings page shows `PluginSettings` under a section called "Plugins": each plugin's name, version, state and, when it cannot run, why, with an On switch and its settings fields. On and off and the settings are kept through `json_plugin_storage` in the app's own store, so they survive a restart.
+* Every app with plugins has a Plugins page, a row of the sidebar after the app's own pages, drawn by X-App from the plugin host (`AppPages.plugins`). It lists every plugin in one table, searched and grouped by kind, each with its name and description, kind, source (Built in or Added), version, state and an On switch, with Add plugin… among the table's tools. An app draws no plugin list of its own and has no Plugins section in Settings.
+* A plugin opens in a dialog, not a side pane: its kind, source, version and id, its On switch, its settings, why it cannot run when it cannot, and Remove when it was added.
+* On and off and every plugin's settings are kept in one synced setting, `plugins`, through `setting_plugin_storage`, so every device agrees. Settings marked secret are hidden on screen and left out of exports and API answers.
 * Plugin parts of the page are drawn with `PluginSlot`, which leaves out a part that throws without taking the page down. Plugin commands are bound with `use_plugin_shortcuts` and listed in menus with `plugin_menu_items`.
-* The page draws after `host.start()` has finished, since pages ask for what plugins provide as they mount.
+* The page draws after `host.start()` has finished, since pages ask for what plugins provide as they mount. When sync brings an added or removed plugin, the host reloads its plugins.
 
 ## Notifications
 
@@ -565,6 +573,7 @@ Delivery:
 
 ## Styling and branding
 
+* How widgets look and behave is set by X-App's [UI design](https://github.com/x-tech-laboratories/X-App/blob/main/docs/ui-design.md), carried by its widgets, and their visual style by the [Design Guidelines](/standards/design#interface-style). An app gets both by using the widgets and does not restyle or redraw one.
 * Pages draw their look from Halon: `halon-tokens.css` for colours, spacing and type, `halon.css` for the widget styles. An app's own `app.css` holds layout only and uses the tokens, never raw colours.
 * Light and dark themes come from the tokens and the `web/theme` choice. An app does not ship its own theme switch.
 * Colours are the [Design Guidelines](/standards/design) scheme: Baby Blue `#0088ff` and white. The font is Noto Sans for all text, headings included, through Halon's tokens and bundled with the app; Rajdhani appears only in the logo.
@@ -638,7 +647,7 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] Data is backed up daily through the X-App backups, before every replace, with a Backups section in settings.
 * [ ] Items users edit keep a history through `create_history`, shown on the History page.
 * [ ] Every catalogue exports and imports as JSON and CSV, and all settings as one JSON file.
-* [ ] The app runs the X-App plugin host, with its bundled plugins, a Plugins section in settings and its trust note in the README.
+* [ ] The app runs the X-App plugin host, with its built-in plugins as packages of their own, its plugin kinds declared, X-App's Plugins page and its trust note in the README.
 * [ ] The daemon or server notifies the user through X-App's notification modules, with a Notifications section in settings.
 * [ ] Tests exist for the behaviour that is written, and `oxlint` is clean.
 * [ ] A CI workflow exists (`.github/workflows/ci.yml`, its `ci` and `nix` jobs running X-App's `app-ci` and `app-nix` actions) and checks coverage against a floor in `config/vitest.config.ts` that only rises, builds every target on each push to `main` and publishes them as that push's release, with the Android package and the AppImage and Flatpak bundle where the app has them, and a flake that packages npm dependencies reads them with `importNpmLock` and is built by a `nix` job.
