@@ -28,6 +28,46 @@ Both are free under the SIL Open Font License.
 
 Links and every other control take Halon's accent, not Baby blue: it is a deeper blue in light mode and a lighter one in dark mode, so text in it stays readable on either.
 
+## Interface style
+
+How every X-Tech app's interface looks. Halon draws it and X-App's widgets carry it, so an app gets it by using them;
+how the widgets behave is set out in X-App's [UI design](https://github.com/x-tech-laboratories/X-App/blob/main/docs/ui-design.md).
+
+Surfaces:
+
+- Cards, panels, tiles and tables lie flat, bounded by a hairline border alone, with no shadow. Only what floats over
+  the page (menus, dialogs, popovers, toasts) has a shadow. The hairline already separates them, and no shadows keep
+  rendering light on weak GPUs such as a PinePhone's or Glass's.
+- Colours, spacing and type come from Halon's tokens. An app's CSS uses no raw colours and no shadows of its own.
+
+Pictures:
+
+- Pictures are never circles. Avatars, covers, thumbnails and every other picture are rounded squares or rounded
+  rectangles. An avatar without a picture is its first letter on a quiet rounded square.
+- Small status dots and colour swatches are not pictures and stay round.
+
+Icons and controls:
+
+- Icons are Material Symbols Rounded, outlined, in one colour (the control's text colour), at 18px. An icon button is a
+  32px square, as tall as every other control.
+- Everything that folds (cards, trees, sidebars, table rows, group headings) shows a chevron, pointing down while open
+  and right while folded. The ▸ and ▾ triangles are not used. A menu button's caret is a different control and stays.
+- A menu or picker item that ticks on and off carries a checkbox before its words, ticked or not, on every item. A lone
+  ✓ beside picked items is not used.
+- A button that opens a menu shows ⋮, or its words followed by a caret when it picks something, such as a channel's
+  groups.
+- A sidebar's foot action, such as New group, is a centred ghost button under a hairline, the line running the full
+  width of the sidebar.
+
+Text:
+
+- A page's title stands alone, with no section name under it; facts about the page sit below it as split badges.
+- A link inside a page or panel title looks like the title, taking the accent colour only on hover and focus.
+- State words are shown in sentence case, each with one tone everywhere.
+- A quiet number that orders things, such as a tile's place in a playlist, sits in grey before the title, never as a
+  badge over a picture.
+- An empty value is shown as a dash (—), never a blank.
+
 ## App icons
 
 Every X-Tech app has its own icon, drawn in the X-Tech style. No app ships the default icon of a template or toolkit (Electron, Capacitor, Vite) or an icon from another project.
