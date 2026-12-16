@@ -304,6 +304,12 @@ Versioning:
 * `react`, `react-dom`, `fastify` and `@fastify/websocket` are `peerDependencies` of X-App, marked optional in `peerDependenciesMeta`, so a CLI or an agent installs neither.
 * An app depends on a caret range of X-App and Halon and installs its own single copy of React and Fastify.
 
+Keeping up with X-App:
+
+* An app runs on the latest X-App. Each X-App version is a GitHub release `v<version>` whose notes group the changes under Breaking, Deprecated, Added, Fixed and Changed; a change that deprecates something says `Deprecated: <what>, use <instead>` in its commit body.
+* Whoever works on an app, a person or an agent, runs `npx x-app-upgrade` first. When X-App has moved on, the update comes first, in a pull request of its own: move to the latest X-App, fix what Breaking lists, stop using what Deprecated lists, adopt what Added lists wherever the app could use it, and drop the app's own workarounds for what Fixed lists.
+* The app's `AGENTS.md` says so, as `x-app-new` writes it. A weekly workflow running X-App's `app-upgrade-issue` action keeps one "Update to X-App <version>" issue open while the app is behind, and `app-ci` shows the same notes in each run's summary.
+
 ## Plugins
 
 Every app can be extended with plugins, the same way in every app, so a plugin author meets one manifest, one set of extension points and one Plugins page, and a user meets one place to add, remove, view and configure them. Every app runs the X-App plugin host, even before anyone has written a plugin for it. The modules are `plugins`, `plugin_folder`, `plugin_install` and `server/plugin_files` for any side of the app, and `web/plugin_imports` and `web/react/plugins` on the page. They are named in the [X-App README](https://github.com/x-tech-laboratories/X-App#readme).
@@ -432,6 +438,13 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 * Licence: GPL-3.0-or-later in `package.json` and in `LICENSE`.
 * Commits use Conventional Commits (`feat(web): ...`, `fix(agent): ...`, `refactor: ...`). A breaking change uses `!`. A pull request's title is a Conventional Commit too, since a squash merge makes it the commit on `main` and the release notes are built from it. A commit made with a tool's help carries an `Assisted-by` trailer naming it.
 * The dev environment is the Nix flake or shell. `nix-shell nix/shell.nix` (or `nix develop ./nix`) gives Node and the tools the tests need.
+
+## Security
+
+* Every repository has GitHub's code scanning (CodeQL's default setup), secret scanning with push protection, Dependabot alerts and Dependabot security updates turned on. They cost nothing on public repositories.
+* A pull request may not bring in a known vulnerability: X-App's change checks, run by `app-ci`, fail one that adds an npm advisory its base lacked, at any severity, and fail while a production dependency carries a high or critical advisory, however old. Dev-only and moderate advisories are listed in the run's summary and fixed as Dependabot's security updates arrive.
+* An advisory is resolved by an update, an `overrides` entry in `package.json` that moves the package to a fixed version, or replacing the package. One with no fix yet is an issue labelled `security`.
+* The app's own code is checked too: code scanning on every pull request, the `secrets` change check on every added line, security lint rules in X-App's lint preset, and the conformance tests that keep keys and passwords out of exports and API answers and refuse tokens on calls marked `page_only`.
 
 ## Planning and tracking
 
@@ -658,4 +671,6 @@ Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, miss
 * [ ] Commits and pull request titles are Conventional Commits.
 * [ ] The common features are in place: a shortcuts window, errors shown on failed calls, a Trash, acting `x-<app>://` links, launcher shortcuts and starting in the tray, a count on the icon, docs on GitHub Pages and translatable text.
 * [ ] Work is tracked in GitHub issues with the default labels plus `chore` and `security`, `ROADMAP.md` holds only long-term direction, and there is no `CHANGELOG.md`.
+* [ ] Code scanning, secret scanning with push protection, Dependabot alerts and security updates are on, and `app-ci`'s change checks refuse a pull request that adds a known vulnerability or ships a high or critical one.
+* [ ] The app is on the latest X-App, its `AGENTS.md` tells agents to run `npx x-app-upgrade` first, and its weekly X-App upgrade workflow runs.
 * [ ] Any deviation from this document is written in the README with its reason.
