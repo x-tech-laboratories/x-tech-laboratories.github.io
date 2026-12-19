@@ -4,8 +4,17 @@ sidebar:
   order: 3
 ---
 
+import { Aside } from '@x-tech-laboratories/x-app/web/react/site';
+
 Which parts of the [Application Standard](/standards/application) each X-Tech app meets today, read
 from each app's code on its `main` branch. Each column links to the part of the standard it checks.
+
+<Aside type="caution" title="Out of date">
+This page was last read against the apps in early December 2026 and they have moved since. Most
+apps now run on X-App's base app, and X-Media-Tracker has become X-Movies, with X-Books and X-Games
+split out of it. Those two, X-Chat, X-Control, X-Dev and X-DE have no row yet. Each app's README and
+CI say what holds today.
+</Aside>
 
 ✅ meets it · 🟡 meets part of it · ❌ does not meet it yet · ➖ does not apply to the app
 
@@ -14,7 +23,7 @@ from each app's code on its `main` branch. Each column links to the part of the 
 | <span style={{ whiteSpace: "nowrap" }}>X-Backups</span> | ✅ | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ✅ | ❌ | ❌ | ❌ | ❌ | 🟡 | ❌ | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>X-Budget</span> | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>X-Fitness</span> | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ✅ |
-| <span style={{ whiteSpace: "nowrap" }}>X-Media-Tracker</span> | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ❌ | ✅ |
+| <span style={{ whiteSpace: "nowrap" }}>X-Movies</span> | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ❌ | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>X-Monitor</span> | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 | ❌ | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>X-Music</span> | ✅ | ❌ | ✅ | ✅ | ➖ | ✅ | ➖ | ✅ | ✅ | ❌ | ❌ | ❌ | 🟡 | 🟡 | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>X-Nix</span> | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | ❌ | ❌ | ❌ | 🟡 | 🟡 | ❌ | ✅ |
@@ -22,7 +31,7 @@ from each app's code on its `main` branch. Each column links to the part of the 
 | <span style={{ whiteSpace: "nowrap" }}>X-Tasks</span> | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>CODEX</span> | 🟡 | 🟡 | 🟡 | ❌ | ➖ | 🟡 | ❌ | ✅ | ❌ | ❌ | ❌ | 🟡 | 🟡 | ❌ | 🟡 |
 
-Every app's CI builds, tests and lints each pull request, but none yet publishes every push to `main` as a release with X-App's `app-release`, so CI/CD is partly met everywhere; X-Tasks comes closest, building its Android and desktop packages on every push. No app's CI checks a coverage floor yet.
+Every app's CI builds, tests and lints each pull request, but none yet publishes every push to `main` as a release with X-App's `app-release`, so CI/CD is partly met everywhere; X-Tasks comes closest, building its Android and desktop packages on every push. X-App's `app-ci` action checks each app's coverage against the floor in its `vitest.config.ts`.
 
 Libraries and components whose host fixes their shape follow only the parts that apply to them, as
 the standard's scope sets out, and are left out of the matrix: X-App, Halon, RoboBuddy,
@@ -49,11 +58,10 @@ ai-readiness, MOSAIC, X-Login and X-Plymouth.
 - Import + Export: imports Liftosaur's files only; nothing of its own exports.
 - Plugins, Notifications: not started.
 
-### X-Media-Tracker
+### X-Movies
 
 - Daemon + UI: the server is its daemon, but the desktop app keeps its own store in Electron's main process instead of a local daemon.
-- Notifications: book alerts go out through ntfy, a webhook and mail; no desktop or phone
-  notifications and no Notifications settings section.
+- Notifications: no desktop or phone notifications and no Notifications settings section.
 
 ### X-Monitor
 
@@ -69,7 +77,6 @@ ai-readiness, MOSAIC, X-Login and X-Plymouth.
 - Daemon + UI: library and playback run in Electron's main process, with no daemon.
 - Plugins: planned, not started.
 - Import + Export, Notifications: not started.
-- Coverage floor: set in `vitest.config.ts`, but CI does not run coverage.
 
 ### X-Nix
 

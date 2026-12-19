@@ -12,7 +12,7 @@ How X-Tech applications are built. Every app follows it where possible, so the s
 * The web app is the primary target. Desktop and mobile wrap the same React page, so every target shows the same X-App widgets.
 * Every app runs on the web, the desktop and Android, does its work in a daemon apart from its UI, syncs, takes plugins, notifies its user, imports and exports its data and settings, and is tested and released by CI against a coverage floor that only rises, as the sections below set out.
 * One widget set, one agent and server stack and one toolchain are shared across apps. This is what lets X-App be used in full.
-* The standard covers new apps and rewrites. An existing app moves over in the order given under Current state.
+* The standard covers new apps and rewrites. An existing app moves over as it is next touched.
 * Exceptions stay as they are until they are rewritten:
   * a Python app with no UI of its own (a daemon, an experiment, a training pipeline);
   * a LightDM greeter or other component whose host fixes its language (web-greeter);
@@ -457,6 +457,27 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 * There is no `CHANGELOG.md`. What shipped is in the GitHub release notes, which X-App's `app-release` action builds from the Conventional Commit titles since the previous release: `feat` under Added, `fix` under Fixed, `perf` and `refactor` under Changed and a `!` under Breaking, leaving out `chore`, `ci`, `build`, `test`, `docs` and merge commits. The README links the Releases page.
 * A feature another app could use is an issue in X-App (or X-Themes for styling) as well, linked from the app's issue.
 
+### Maturity
+
+Every project carries one maturity label, shown on the [projects page](/projects/):
+
+* **Under Development:** not to be used yet. Parts are missing or it may lose data.
+* **Experimental:** an alpha. It runs and can be tried, and its data, API and behaviour may still change without notice.
+* **Beta Testing:** usable, and in daily use by its maintainer, who finds its faults by using it. It is not yet versioned for others to rely on.
+* **Stable:** versioned, stable and ready for production: a change that breaks something comes with a new major version, and its data moves forward through every upgrade. No project is here yet.
+
+A label is raised when the project has earned it and lowered when it no longer holds.
+
+### Focus
+
+One person builds all of this, so what is worked on at once is kept small on purpose:
+
+* **Two or three things are in focus at a time** and get the feature work. They are listed, with the date, at the top of the [projects page](/projects/). A thing in focus may be a project, or one piece of work across every project, such as bringing all the apps up to one rule of this standard.
+* Everything else gets fixes and the small changes that daily use turns up, and no new features.
+* Nothing joins the list until something leaves it.
+* **A feature moves into X-App only when the last one that moved is used by two apps and their own copies of it are deleted.** This keeps a half-moved feature from being left in three places.
+* **Each X-DE or WPE-Node milestone closes a measured gap on a real device**, such as frames per second or memory on a phone, and the measurement is written down with the decision.
+
 ## Testing, CI and delivery
 
 * `vitest` is the test runner in every repo. `npm test` is `vitest run`.
@@ -595,46 +616,6 @@ Delivery:
 * Names follow the [Design Guidelines](/standards/design) naming scheme: `X-` and a hyphen, then a descriptive word (X-Backups, X-Nix). Where a hyphen is not allowed (package names, identifiers), the name is camel case (`XBackups`) or lower case with the hyphen kept (`x-backups`), as the platform allows.
 * Logos come from the `logo` folder in the [branding folder](https://github.com/x-tech-laboratories/.github/tree/main/branding) of the organisation's `.github` repository.
 * Every app has its own icon in the X-Tech style, as the [Design Guidelines](/standards/design#app-icons) set out: a glyph cut out of the X-Tech hexagon, drawn once as `resources/icon.svg`, with the desktop, Android and web icons generated from it.
-
-## Current state and migration order
-
-Each app as it is today. The [Standards Matrix](/standards/matrix) shows which parts of this standard each app meets.
-
-X-App is X-Libs under its new name, and the tables below name the X-Libs versions apps run today. No app runs on X-App's base yet: X-Budget moves first, then X-Fitness, X-Media-Tracker, X-Dev and X-Control, then the others as each is next touched, each also moving its reusable pieces into X-App. The plan is `docs/x-app-plan.md` in X-App.
-
-No app answers the item calls in [APIs and MCP](#apis-and-mcp) yet. X-App gains the shared shapes first, then each app follows when it is next touched.
-
-| App | Stack today | Target | Gap |
-| --- | --- | --- | --- |
-| X-Backups | TypeScript, Fastify 5 on X-Libs' server modules, Vite 8, React 19, on X-Libs 0.33 and Halon 0.11, released as 0.3.0 | web (Fastify + React) and agent | none |
-| X-Nix | TypeScript, Fastify 5 on X-Libs' server modules, Vite 8, React 19, on X-Libs 0.33 and Halon 0.11, released as 0.3.0 | web (Fastify + React) and agent | none |
-| X-Tasks | TypeScript 7, Vite 8, React 19 in `src/web` on X-Libs 0.11 and Halon 0.5, Fastify 5 server on X-Libs' server modules, Electron on the X-Libs window and bridge, Capacitor for Android, vitest and oxlint, released as 0.2.1 | desktop (Electron), web, mobile (Capacitor) | `dev:server`/`dev:web` scripts; `.ts` import extensions; split into a window and a daemon |
-| X-Music | TypeScript 7, React 19 on X-Libs 0.46 and Halon 0.17, Electron 43 on the X-Libs window and bridge, better-sqlite3 with daily backups through `sqlite_backups` and `BackupSettings`, oxlint, released as 0.1.2 | desktop (Electron) | split into a window and a daemon |
-| X-Stream | TypeScript 7, React 19 on X-Libs 0.46 and Halon 0.17, Electron on the X-Libs window, bridge, main-process fetch and streaming fetch, SQLite in the main process with `sqlite_backups` and playlist history, GPL-3.0-or-later, released as 0.2.1 | desktop (Electron) | split into a window and a daemon |
-| X-Budget | TypeScript, React 19 on X-Libs 0.35 and Halon 0.12, Electron, Capacitor for Android, Fastify server, X-Libs accounts, sync, backups (phone backups in a picked folder), history and `api_spec` with OpenAPI and MCP, vitest and oxlint, at 0.1.0 | desktop (Electron), web, mobile (Capacitor) | split into a window and a daemon |
-| X-Fitness | TypeScript 7, React 19 on X-Libs 0.65 and Halon 0.26, Electron 43 as a window and a daemon on `local_daemon`, `server/call_table` and `electron/tray`, Capacitor for Android, Fastify server, X-Libs accounts, sync, backups, history and `api_spec` with OpenAPI and MCP, vitest and oxlint, at 0.1.0 | desktop (Electron), web, mobile (Capacitor) | none |
-| CODEX | TypeScript 7, electron-vite, React 19 on X-Libs 0.46 and Halon 0.17, X-Libs bridge envelopes, SmartHarness pinned by commit for the model, task tree and knowledge store, the knowledge database backed up daily by its daemon through `sqlite_backups` and `BackupSettings`, vitest and oxlint, CI, released as 0.2.1 | desktop (Electron), agent | daemon and assistant files still camelCase; its JSON-lines socket onto the daemon's HTTP calls; its tray onto `electron/tray`, its autostart onto `autostart`, its sidecar helpers to move into X-Libs |
-| RoboBuddy | TypeScript library, `tsc` and `build.mjs`, no runtime deps | library | oxlint; otherwise in line |
-| SmartHarness | TypeScript 7 library, `tsc` to a committed `dist/`, node-llama-cpp, sqlite-vec and the MCP SDK, vitest and oxlint, CI, at 0.1.0 | library | camelCase file names; published by commit pin rather than from a version tag |
-| ai-readiness | JavaScript with Node's test runner, Prettier, Node 20, MIT | CLI | TypeScript; Node 24; oxlint and vitest; GPL-3.0-or-later |
-| X-Libs | TypeScript library, ESM, React widgets, Fastify server modules (token sign-in, sign-in guard, event stream, web folder, replies, config, CORS); shortcuts, dates, trees, prefs, selection, virtual windows, logging, backups, media tiles, list picker, page view, progress, rating, volume, following output, Markdown, suggestions, status pill, path input, stores; Electron app, bridge with envelopes, events, fetch and streaming fetch, window helpers; table on TanStack with virtualization | library | facet pane, entity merge grid, name-and-password sign-in, forge webhook verification, Electron sidecar, number field, yes/no-with-note dialog, empty-label table column id fallback |
-| X-Themes (Halon) | stylesheets and tokens | stylesheets | none |
-| WPE-Node | TypeScript 7, Node 24 main process with an Electron-compatible `electron` module, C window host on WPE WebKit 2.54 (Wayland, DRM and headless) with GStreamer media, esbuild-wasm for preloads, Nix packages for x86_64, aarch64 and armv7l, vitest and oxlint, MIT, at 0.1.0 | runtime | tray and menus are inert; no packaging beyond Nix |
-| X-Monitor | TypeScript 7, React 19 and Fastify 5 on the X-App base app (`define_app`, `run_server`, `render_app`) at 0.122 and Halon 0.35, shared accounts with roles until X-App's one owner per install ([X-App #356](https://github.com/x-tech-laboratories/X-App/issues/356)), declared tokens, SQLite with `sqlite_backups`, its own agent, vitest and oxlint, at 0.2.0 | web (Fastify + React) and agent | desktop and Android apps keeping their own copy ([#147](https://github.com/x-tech-laboratories/X-Monitor/issues/147)); its own NixOS module until X-App's takes a fixed user and capabilities; `noUncheckedIndexedAccess` off |
-| MOSAIC | Python experiment (LoRA training, router) | stays Python | exception: no UI; the ML libraries are Python only |
-| web-greeter | Python 3.13, PySide6, LightDM | stays Python | exception: host fixes the language |
-
-Order:
-
-1. X-Libs: the web widgets are React, so web, Electron and Capacitor apps use one library (done).
-2. X-Backups and X-Nix: Preact to React on the X-Libs React widgets (done).
-3. X-Tasks housekeeping: tests and lint (done).
-4. X-Tasks and X-Music: Preact to React on X-Libs' widgets, their generic features pulled into X-Libs (done).
-5. X-Stream: Tauri to Electron, then its pages onto X-Libs' widgets and Halon (done).
-6. CODEX: renderer to React (done).
-7. The Python apps, as each is rewritten. An app in an exception stays as it is.
-
-Toolchain gaps (TypeScript below 7, Node below 24, a missing `lint` script, missing GPL header) are fixed when the app is next touched.
 
 ## Checklist for a new app
 

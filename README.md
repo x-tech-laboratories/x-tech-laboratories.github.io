@@ -8,8 +8,8 @@ Source for <https://x-tech-laboratories.github.io>, the home page of the X-Tech 
 
 Built with the [X-App site framework](https://github.com/x-tech-laboratories/X-App#a-static-site) and drawn in
 [Halon](https://github.com/x-tech-laboratories/X-Themes/tree/main/halon), like the X-apps. Pages are MDX files in
-`src/content/docs/`, Spanish translations in `src/content/docs/es/`, and the sidebar and languages are set in
-`site.config.ts`. Search, each page's outline, the language picker and the light and dark themes come with the framework.
+`src/content/docs/`, and the sidebar is set in `site.config.ts`. Search, each page's outline and the light and
+dark themes come with the framework.
 The logo, hero image and favicon come from
 the `branding/` folder of the [organisation's `.github` repository](https://github.com/x-tech-laboratories/.github), checked out as
 the `org/` submodule; Dependabot opens a pull request when it changes.
@@ -28,7 +28,7 @@ Pushes to `main` build and deploy to GitHub Pages through `.github/workflows/dep
 
 ## Testing
 
-`npm test` checks that every Awesome AI-Assisted Open Source entry is complete and has a readiness score. CI runs
+`npm test` checks that the readiness data the badges are made from is well formed. CI runs
 the tests, the build and an internal link check on every pull request, and Claude reviews each pull
 request when the `ANTHROPIC_API_KEY` secret is set.
 
@@ -37,13 +37,10 @@ request when the `ANTHROPIC_API_KEY` secret is set.
 AI-assisted contributions are welcome. Read [AGENTS.md](AGENTS.md) before you or your agent start,
 and say in the pull request how AI was involved.
 
-To suggest a project for Awesome AI-Assisted Open Source, add it to `src/data/awesome.json` and follow the
-criteria on that page.
-
 ## AI Readiness Score
 
 Scores come from the [ai-readiness](https://github.com/x-tech-laboratories/ai-readiness) package.
-`npm run readiness` rescores the whole list into `src/data/readiness.json`, and the deploy workflow
+`npm run readiness` rescores every X-Tech Laboratories repository into `src/data/readiness.json`, and the deploy workflow
 does the same on every build and once a week.
 
 ## Licence

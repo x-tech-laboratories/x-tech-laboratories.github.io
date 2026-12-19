@@ -4,11 +4,17 @@ description: Why X-Tech Laboratories exists, how it is run, and how and why it u
 ---
 
 Hi, my name is BeatLink. I'm an open source developer and the founder of X-Tech Laboratories. Right
-now X-Tech is just me, building the apps I use every day. The goal is an ecosystem of them, the way
-KDE and GNOME each have their own family of apps: one set of shared libraries, one design, one
-architecture and one way for the apps to talk to each other and to everything else. Each app takes the
-best ideas from the products that already exist, and AI is what lets a small team, or even one
-person, build and maintain them all.
+now X-Tech is just me.
+
+I didn't set out to write twenty-five apps. I just wanted good open source tools to use. Every one I
+tried was made by somewhere between one and five people, and each had features the others lacked, but
+none had the best features of all of them combined. The choices out there all come with serious
+trade-offs, and I struggle a lot with analysis paralysis.
+
+Ideally I'd contribute to the most mature and feature-rich app in each domain, so that it could gain
+what the others have and build a community around it. But most projects are hostile to AI, and I
+don't have the time to develop at the pace I can with AI. So X-Tech is where I build those tools
+myself.
 
 ## The problem
 
@@ -25,34 +31,37 @@ The result is software that is free and trustworthy but often a step behind what
 
 ## What X-Tech is
 
-X-Tech is an ecosystem of the everyday applications a person relies on: tasks, music, fitness, media,
-budgets, backups, and in time the rest of what a desktop needs. There are only so many kinds of app,
-and each one only has to be built well once.
+X-Tech is an experimental, AI-first platform and the apps built on it: powerful, self-hosted,
+web-based apps for the everyday things a person relies on, such as tasks, music, fitness, films,
+books, budgets and backups. Each app is a web page served from your own machine, with desktop and
+Android apps that keep their own copy and sync with each other.
 
-Every X-Tech app is built on the same libraries ([X-App](/projects/#x-app)) and the same design, and
-follows the same [standards](/standards/), so a fix or a feature in one place reaches all of them. Each
-one starts from a survey of what existing products do best, open source or not, and brings those
+Every X-Tech app is built on one shared framework ([X-App](/projects/#x-app)) and one design, and
+follows the same [standards](/standards/), so a fix or a feature in one place reaches all of them.
+There is [one app for each domain](/guidelines/consolidation/), meaning one thing you set out to do.
+Each app starts from a survey of what existing products do best, open source or not, and brings those
 strengths together. It imports their data, and connects to them through plugins, APIs and open
 standards where people keep using them.
 
-I build X-Tech for myself first, so it keeps going whether or not anyone else joins. But it's free
-software built in the open, and anyone who finds the apps useful is welcome to use them and help
-shape them.
+I build X-Tech for myself first, so it keeps going whether or not anyone else joins. I'm not in it
+for money or popularity. It's free software, and it stays that way: the apps and X-App are under the
+GPL, so anything built on them is free software too. If you're AI-friendly, curious about the
+framework, or both, I'd be glad to have you.
 
-The first flagship projects:
+Two projects are furthest along. [X-Tasks](/projects/#x-tasks) is the app I'd point anyone to first.
+[WPE-Node](https://github.com/WPE-Node/wpe-node) is the other. X-App works and every app depends on
+it, but it still changes daily and makes no promise of a stable API yet. See
+[all projects](/projects/) for the rest.
 
-| Project | What it consolidates | Status |
-| --- | --- | --- |
-| [X-Music](/projects/#x-music) | gmusicbrowser's library engine and data model, with an interface people can re-layout and re-skin, and import of an existing gmusicbrowser library | Work in progress |
-| [X-Fitness](/projects/#x-fitness) | Workout logging, a food diary with around 80 nutrients and body tracking in one app, with exercises from wger, foods from USDA and Open Food Facts, and import of Liftosaur workouts | Usable |
-| [X-App](/projects/#x-app) | Common functionality reused across all X-Tech apps: accounts, sync, history, plugins and a shared set of widgets | Usable |
+WPE-Node exists because every X-app is a web app, and on the desktop each one would normally bring
+its own copy of Chromium and Node, so every app added costs memory, disk and processor time. WPE-Node
+runs an app on the system's WebKit instead, and X-DE goes further and runs every app in one shared
+runtime. WPE-Node isn't tied to X-Tech. It is a general replacement for Electron on Linux, under the
+Mozilla Public License, and I hope it helps open source depend less on Google's Chromium.
 
-See [all projects](/projects/) for the rest.
-
-X-Tech is also meant to be a home for AI-assisted development. Many open source projects don't accept
-AI-assisted contributions, and that's their right. But it leaves developers who use AI responsibly
-with nowhere to build. X-Tech aims to be the place where they can create AI-friendly alternatives,
-under clear rules for quality and transparency (see [How and why we use AI](#how-and-why-we-use-ai)).
+Many open source projects don't accept AI-assisted contributions, and that's their right. X-Tech is
+built with AI openly, under clear rules for quality and transparency (see
+[How and why we use AI](#how-and-why-we-use-ai)).
 
 I know a new project can easily become one more fork. The difference is consolidation. Instead of
 splitting off to add one feature, each X-Tech app brings together the best of several products, with
@@ -73,6 +82,11 @@ following four principles:
 Common functionality moves into shared libraries, so a fix in one place improves every app that uses
 it.
 
+Your data stays yours. Everything is self-hostable and peer to peer by design: each device keeps its
+own copy and they sync with each other, and no outside service holds it. The platform may be
+experimental, but import, export and regular backups are built into the framework, so every app that
+runs on it has them.
+
 ### Respecting the projects we learn from
 
 Not every project X-Tech draws from will welcome this approach, and X-Tech doesn't need their approval
@@ -86,10 +100,10 @@ to build something new. I hold myself to these rules, and so will everyone who j
 
 ### How decisions get made
 
-For now, I make the decisions, but in the open, through public issues and discussions where anyone
-can weigh in. As more people join, decisions will move to issues, discussions and polls. When
-opinions differ, extra weight will go to two groups: long-standing members, and the people whose work
-formed the basis of an X-Tech app or project, whenever they choose to take part.
+I'm the only one in the project, so I make the decisions. For now they show only in what comes out:
+rewritten code, an updated design, an entry in a project's decision log. I'm very open to feedback
+and suggestions. Once things have stabilised and other people know about the project, I may make
+how I decide public too, and if enough people join, we can work out a new way of deciding together.
 
 ## How and why we use AI
 
@@ -133,10 +147,10 @@ every contributor to:
 
 | Concern | What we do |
 | --- | --- |
-| Code quality and reviewer burden | A human reviews and is responsible for every change. AI-assisted contributions meet the same bar as any other, and we don't accept low-effort generated PRs or bug reports. |
+| Code quality and reviewer burden | Everything here is written by AI, with a competent developer directing it throughout. That person sets the goal and what the work should do, then reviews the result: by using the app every day, by iterating on the design, and by checking what comes out, such as screenshots of the interface and how it behaves. Code coverage, CI/CD and test-driven development hold the quality, along with a second AI set to find fault with the work where that is needed, started by hand for now. Written guidelines cover code quality, speed, security, ease of use and readability. Contributions from others meet the same bar, and we don't accept low-effort generated PRs or bug reports. |
 | Transparency | AI-assisted commits and PRs are disclosed: every AI-assisted commit carries an `Assisted-by:` trailer naming the tool, and every pull request says which parts AI wrote. See [disclosure](/guidelines/disclosure/). |
-| Licensing and attribution | Generated code is checked for close matches to existing code, and we follow the original licence and credit when we find one. |
-| Environmental cost | We prioritise local and distributed LLMs, and put development effort into improving them, so AI-assisted work can run on hardware people already own instead of in massive centralised data centres. We use AI where it saves real effort, not by default. |
+| Licensing and attribution | We follow the licence of anything we adapt or draw on, and credit its authors. CI checks the licence of every dependency. |
+| Environmental cost | AI is how X-Tech gets built, so this cost is ours too. We use hosted models where the work needs them today. Every project keeps its rules in its own repository, so no one provider is required, and we aim to move work to local models that run on hardware people already own as they become able to do it. |
 | Who benefits | Everything we build is free and open source, so the value goes back to the community instead of to a platform. |
 
 The only way any good comes from AI is if we band together and use it in ways that benefit everyone.
