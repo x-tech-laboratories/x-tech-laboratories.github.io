@@ -46,7 +46,7 @@ Versions floor:
 Rules per target:
 
 * The web, desktop and mobile apps share one `src/web` React tree, and each is a UI onto a daemon, as [Daemon and UI](#daemon-and-ui) sets out. The desktop app loads the tree in the renderer and reaches a daemon through a preload bridge and the main process.
-* A mobile app loads the built `src/web` page in Capacitor and reaches a daemon over its API. Phone features such as the camera or notifications come through Capacitor plugins, wrapped in X-App when a second app needs them.
+* A mobile app loads the built `src/web` page in Capacitor and reaches a daemon over its API. Phone features such as the camera or notifications come through Capacitor plugins, wrapped in X-App.
 * A Linux phone app is the desktop app's built main process, preload and page, run unchanged by [WPE-Node](https://github.com/WPE-Node/wpe-node) on WPE WebKit instead of Chromium, so it draws through the GPU on phones Chromium cannot use, such as the PinePhone's OpenGL ES 2.0 Mali-400, and plays media through GStreamer. The app's flake exports it as `packages.wpe-node`, built by X-App's `lib.wpe_node_package` on WPE-Node's `lib.wrap_app`, which bundles its preload at build time and builds its native modules for the Node it runs on. The same package runs on the Linux desktop in far less memory than Electron. Like the desktop app, it runs its own daemon, which keeps the app's copy and syncs it with the others.
 * A page works at phone width, through the X-App `Shell` and the widgets' phone layouts.
 * Every app's sidebar ends in the same foot, drawn by the `Shell` and pinned to the sidebar's bottom while the rows above it scroll: the sync button in an app that syncs, then the app's other rows, then the theme, then the signed-in user and Sign out, then Settings, last. None of these sits in the top bar, which holds only the brand and the app's tools.
@@ -247,14 +247,14 @@ Where these do not fit, such as an app whose data is a cache of files or of anot
 
 ## Shared code
 
-Code that two apps need lives in `@x-tech-laboratories/x-app` (repo X-App). Styling lives in `@x-tech-laboratories/halon` (repo X-Themes). An app imports it and does not write its own copy.
+Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. Styling lives in `@x-tech-laboratories/halon` (repo X-Themes). An app imports it and does not write its own copy.
 
 X-App is the base every app is built on. Besides the shared modules and widgets, it runs the app: the server, the desktop app's daemon and window, the phone host, and the page in its `Shell` with the Settings and History pages, sign-in, sync, backups, plugins and notifications. An app describes itself once and adds only its own features:
 
 * `define_app` names the app, its port, its features, its pages, its notifications and its plugins. A feature brings its tables, migrations, calls, their `api_spec`, setting defaults and histories; a page brings a sidebar entry, a view and settings sections.
 * A page that shows charts declares a `dashboard`: the data sets it offers, any cards it draws itself and the dashboard it starts with. The base app draws its dashboards on the page, each person adds, arranges and removes them from the page's own menu, and they are kept per page with that person's account. An app draws no fixed charts of its own beside them.
 * `run_server(app)`, `run_daemon(app)`, `run_desktop(app)`, `run_preload(app)` and `render_app(app_pages)` are an app's entry points, one line each.
-* An app declares its UI as data and builds none of it in JSX: it describes its entities, forms (`FormSpec`), record tables (`entity_records`) and settings (`SettingSpec`), and X-App draws them. An app's own JSX is limited to its entry point and what no spec covers yet, and each such piece is a gap X-App closes. The plan is in X-App's [low-code](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code.md).
+* An app declares its UI as data and builds none of it in JSX: it describes its entities, forms (`FormSpec`), record tables (`entity_records`) and settings (`SettingSpec`), and X-App draws them. An app's own JSX is limited to its entry point, what belongs to its own subject (such as a player's controls), and generic UI that no spec covers yet; only the last is a gap X-App closes. The plan is in X-App's [low-code](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code.md).
 * An entity owns its table: where an app uses Drizzle, `drizzle_table(entity)` generates the table, and `db:generate` producing no change shows the two match. An app does not write the same table by hand beside its entity.
 * An app changes the base through slots for the layout's parts and hooks on the server, the daemon and the desktop process. When it needs a hook that does not exist, X-App gains it; an app never keeps a copy of a base file.
 * X-App's presets carry the configs (`config/tsconfig/*.json` to extend, and `web_vite_config`, `android_vite_config`, `desktop_vite_config` and `vitest_config`), its flake's `lib` carries the Nix packages, module and shells, its `x-app-android` command makes and updates the Android project, and its composite actions (`app-ci`, `app-nix`, `app-android`, `app-dependabot-auto-merge`) carry CI, the Android release and Dependabot's auto-merge.
@@ -274,13 +274,22 @@ Comes from Halon:
 
 * The tokens (`halon-tokens.css`) and the widget stylesheets (`halon.css`). An app imports them once and does not restyle a widget.
 
+### What goes into X-App
+
+Code belongs in X-App unless it will always be tied to one app's subject. That is judged piece by piece: the question is whether another app could ever use it, not how many use it today.
+
+* Generic pieces always live in X-App: what apps declare (fields, forms, tables, views, settings) and the plumbing under them. When one exists, the other apps move onto it where that is possible and useful.
+* A piece that only its own app could ever want stays in that app, and plugs into X-App through the same slots, hooks and plugin kinds a shared piece uses.
+* A piece in X-App with one user names, in its X-App README row, which app is expected to use it next, or says why another could. One that can name neither is the app's own and moves back when the app is next touched.
+* Two apps holding their own copy of the same piece is a defect: whoever finds it moves it into X-App, or opens an issue in X-App for it.
+* Pieces move one at a time, as [Focus](#focus) sets out.
+
 Adding to X-App:
 
 * Porting an app runs both ways: a port also pulls into X-App every feature the app has that X-App lacks and another app could use, so all the apps gain it.
-* Code that a second app needs moves into X-App, in a branch of X-App, and the app then imports it. The app does not keep a fork or a patched copy.
-* Every reusable UI element, widget and pattern an app has moves into X-App as the app is next touched, and every reusable style into Halon. Only what no other app could use stays in the app.
+* A piece moves in a branch of X-App, and the app then imports it. The app does not keep a fork or a patched copy.
+* Every reusable style moves into Halon.
 * Before an app adds a widget, it looks in X-App; a near match is extended there rather than copied.
-* Two apps holding the same piece is a defect: whoever finds it moves it into X-App, or opens an issue in X-App for it.
 * A module is one file per concern under a subpath: `server/...`, `agent/...`, `web/...`, `<name>.ts` at the top for plain helpers.
 * A module imports nothing from an app.
 * A widget has a test beside its behaviour and a short entry in the X-App README table.
@@ -288,7 +297,7 @@ Adding to X-App:
 
 Widgets and external libraries:
 
-* Every UI feature that two apps need lives in X-App.
+* Every shared UI feature lives in X-App.
 * X-App either writes the feature or wraps an external library.
 * An external library is chosen only when it matches or exceeds the in-house behaviour feature by feature.
 * The library is wrapped inside X-App. An app never imports it directly.
