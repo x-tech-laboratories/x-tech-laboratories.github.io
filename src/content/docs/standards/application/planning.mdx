@@ -14,6 +14,7 @@ How work is tracked, how far along each project is, and what is in focus. Part o
 * `ROADMAP.md` holds the app's long-term direction only: a few high-level themes, each a short paragraph that links the issues or the search for its label. It has no checkboxes and no finished work.
 * There is no `CHANGELOG.md`. What shipped is in the GitHub release notes, which X-App's `app-release` action builds from the Conventional Commit titles since the previous release: `feat` under Added, `fix` under Fixed, `perf` and `refactor` under Changed and a `!` under Breaking, leaving out `chore`, `ci`, `build`, `test`, `docs` and merge commits. The README links the Releases page.
 * A feature another app could use is an issue in X-App (or X-Themes for styling) as well, linked from the app's issue.
+* A rule is written in one place: a standard, or a project's design doc. Why it was chosen and what was turned down go in a decision log, which links to the rule and does not restate it. A project's own decisions are in its `docs/decisions.md`; decisions that span projects are in [Decisions](/standards/decisions/).
 
 ### Maturity
 
