@@ -1,0 +1,38 @@
+---
+title: Planning
+sidebar:
+  order: 7
+---
+
+How work is tracked, how far along each project is, and what is in focus. Part of the [Application Standard](/standards/application/).
+
+## Planning and tracking
+
+* Every piece of work, from a bug to a feature or a chore, is a GitHub issue in the app's repository. Nothing waits in a to-do file, a roadmap checkbox or a code comment: a `TODO` in code names its issue.
+* An issue is about the app, not about anyone's own use of it. Work that belongs to the maintainer's own setup or deployment is not an issue: moving to-dos into issues, such work goes back to the maintainer to track elsewhere.
+* Issues carry GitHub's default labels (`bug`, `enhancement`, `documentation`, `question` and the rest) plus `chore` for maintenance users do not see and `security`. Milestones come in once the app releases versions, one per planned minor version.
+* `ROADMAP.md` holds the app's long-term direction only: a few high-level themes, each a short paragraph that links the issues or the search for its label. It has no checkboxes and no finished work.
+* There is no `CHANGELOG.md`. What shipped is in the GitHub release notes, which X-App's `app-release` action builds from the Conventional Commit titles since the previous release: `feat` under Added, `fix` under Fixed, `perf` and `refactor` under Changed and a `!` under Breaking, leaving out `chore`, `ci`, `build`, `test`, `docs` and merge commits. The README links the Releases page.
+* A feature another app could use is an issue in X-App (or X-Themes for styling) as well, linked from the app's issue.
+* A rule is written in one place: a standard, or a project's design doc. Why it was chosen and what was turned down go in a decision log, which links to the rule and does not restate it. A project's own decisions are in its `docs/decisions.md`; decisions that span projects are in [Decisions](/standards/decisions/).
+
+### Maturity
+
+Every project carries one maturity label, shown on the [projects page](/projects/):
+
+* **Under Development:** not to be used yet. Parts are missing or it may lose data.
+* **Experimental:** an alpha. It runs and can be tried, and its data, API and behaviour may still change without notice.
+* **Beta Testing:** usable, and in daily use by its maintainer, who finds its faults by using it. It is not yet versioned for others to rely on.
+* **Stable:** versioned, stable and ready for production: a change that breaks something comes with a new major version, and its data moves forward through every upgrade. No project is here yet.
+
+A label is raised when the project has earned it and lowered when it no longer holds.
+
+### Focus
+
+One person builds all of this, so what is worked on at once is kept small on purpose:
+
+* **Two or three things are in focus at a time** and get the feature work. They are listed, with the date, at the top of the [projects page](/projects/). A thing in focus may be a project, or one piece of work across every project, such as bringing all the apps up to one rule of this standard.
+* Everything else gets fixes and the small changes that daily use turns up, and no new features.
+* Nothing joins the list until something leaves it.
+* **A feature moves into X-App only when the last one that moved is used by two apps and their own copies of it are deleted.** This keeps a half-moved feature from being left in three places.
+* **Each X-DE or WPE-Node milestone closes a measured gap on a real device**, such as frames per second or memory on a phone, and the measurement is written down with the decision.
