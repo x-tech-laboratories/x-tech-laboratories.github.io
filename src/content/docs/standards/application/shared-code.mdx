@@ -8,7 +8,7 @@ What lives in X-App and Halon, what stays in an app, and how apps are extended. 
 
 ## Shared code
 
-Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. The look lives in `@x-tech-laboratories/halon` (repo Halon) as tokens, and [Halon](#halon) says what that covers. An app imports both and does not write its own copy.
+Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. The look lives in `@x-tech-laboratories/halon` (repo Halon) as tokens, and [Halon and themes](#halon-and-themes) says what that covers. An app imports both and does not write its own copy.
 
 X-App is the base every app is built on. Besides the shared modules and widgets, it runs the app: the server, the desktop app's daemon and window, the phone host, and the page in its `Shell` with the Settings and History pages, sign-in, sync, backups, plugins and notifications. An app describes itself once and adds only its own features:
 
@@ -111,27 +111,26 @@ Keeping up with X-App:
 * Whoever works on an app, a person or an agent, runs `npx x-app-upgrade` first. When X-App has moved on, the update comes first, in a pull request of its own: move to the latest X-App, fix what Breaking lists, stop using what Deprecated lists, adopt what Added lists wherever the app could use it, and drop the app's own workarounds for what Fixed lists.
 * The app's `AGENTS.md` says so, as `x-app-new` writes it. A weekly workflow running X-App's `app-upgrade-issue` action keeps one `Update to X-App <version>` issue open while the app is behind, and `app-ci` shows the same notes in each run's summary.
 
-### Halon
+### Halon and themes
 
-Halon is the X-Tech theme: one look for the apps and for the desktop around them. It is its [design guide](https://github.com/x-tech-laboratories/Halon/blob/main/halon/THEME-DESIGN-GUIDE.md) and its tokens. Everything drawn with it, on the web, in GTK, in Qt, the icons, the login screen, the boot splash and other programs, reads the same tokens.
+Halon is the X-Tech look, and the theme every app has by default. A look is a style: a design guide and a token sheet, kept in a repository of its own. Halon's is [Halon](https://github.com/x-tech-laboratories/Halon).
 
-* The tokens are in two groups. Appearance tokens, for colour, shadow and typeface, are what a theme is. Metric tokens, for spacing, the heights of controls and rows, radius and density, are kept apart from them, so density can change by device without touching colours.
-* The styles of X-App's widgets are X-App's, kept beside the widgets and written from the tokens. X-App is the web port of Halon, as the GTK folder in Halon's repository is the GTK port.
-* Structure, such as a sidebar's panes, how a tree indents and folds and how a dialog is laid out, is widget code in X-App. No theme changes it.
-* An app takes from Halon's web package, `@x-tech-laboratories/halon`, the token sheet and the Noto Sans font files. This website does too.
-* Halon is the default theme. Another theme is a plugin that works in any app: it gives the tokens, the metric tokens included, its own values, and can tune them for a particular app. A person installs a theme like any other plugin. Until X-App has that plugin kind, [X-App #587](https://github.com/x-tech-laboratories/X-App/issues/587) tracks it.
-* A colour is decided once, in Halon's tokens. No style rule holds a literal colour, in X-App or in an app.
+* X-App draws every app. Structure, such as a sidebar's panes, how a tree indents and folds and how a dialog is laid out, is widget code in X-App, and so are the styles of its widgets. No theme changes either.
+* A theme sets values only. It gives the appearance tokens, for colour, shadow and typeface, its own values, and it may do the same for the metric tokens, for spacing, the heights of controls and rows, radius and density. X-App holds the default for every metric, and sets density by device.
+* X-App publishes its theme contract: the names of the tokens a theme may set, and the default of each. A name a theme does not set keeps its default.
+* A theme is a plugin that works in any app, and can tune its values for a particular app. A person installs it like any other plugin. Halon needs no plugin: its values come with X-App. Until X-App has that plugin kind, [X-App #587](https://github.com/x-tech-laboratories/X-App/issues/587) tracks it.
+* X-App never reads a style's token sheet. A theme plugin is written by hand, or made from a sheet by a theme generator. A generator is a build-time tool: nothing in an app or in X-App needs it to run.
+* A colour is decided once, in a token. No style rule holds a literal colour, in X-App or in an app.
 * Light and dark are the same tokens with different values, so nothing is styled a second time for dark.
-* Every pair of text and background that Halon allows meets WCAG 2.1 AA in both themes, and Halon's own check keeps it so.
-* A new look for a widget is a change to the design guide first, then to the ports that implement it.
-* From 1.0 Halon keeps its token names: a token keeps its name and what it means, since an app's own CSS is written with them. The class names of the widget styles are X-App's and are not promised; an app does not use them.
+* Every pair of text and background that Halon allows meets WCAG 2.1 AA in both themes.
+* From 1.0 X-App keeps the names in its theme contract: a token keeps its name and what it means, since themes and an app's own CSS are written with them. The class names of the widget styles are not promised, and an app does not use them.
 * Until the widget styles have moved, an app imports them from Halon as `halon.css`. [X-App #586](https://github.com/x-tech-laboratories/X-App/issues/586) tracks the move.
 
 <details>
 <summary>Why</summary>
 
-* The widget styles change with X-App's widgets, not with the theme, and a widget change needed a release in two repositories.
-* They sat beside the themes for other programs, which X-App has nothing to do with.
+* The widget styles change with X-App's widgets, not with the look, and a widget change needed a release in two repositories.
+* X-App knows only its own theme format, so it depends on no project outside X-Tech to draw an app, and a theme can be written with no other tool.
 
 </details>
 
