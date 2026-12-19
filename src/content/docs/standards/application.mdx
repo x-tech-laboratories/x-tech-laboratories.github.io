@@ -245,6 +245,15 @@ Import and export:
 
 Where these do not fit, such as an app whose data is a cache of files or of another service, or a log that is never edited, the app's `README.md` says which it leaves out and why.
 
+## Nothing is locked in
+
+Any one piece can be replaced without rewriting the others, and an app's data can be read without X-App.
+
+* An app runs on its own: it needs no other X-app, and neither X-DE nor NixOS, to do its work.
+* An app uses no other app's code. Where it needs another app, it calls that app's API, and works without it.
+* An app's data is one SQLite or JSON file whose layout is its published schema, so any SQLite tool reads it; and every catalogue exports as JSON and CSV, as [Import and export](#settings-sync-backups-and-history) sets out.
+* Everything the page can do, another program can do through the documented API, as [APIs and MCP](#apis-and-mcp) sets out.
+
 ## Shared code
 
 Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. Styling lives in `@x-tech-laboratories/halon` (repo X-Themes). An app imports it and does not write its own copy.
@@ -658,6 +667,7 @@ Delivery:
 * [ ] Data is backed up daily through the X-App backups, before every replace, with a Backups section in settings.
 * [ ] Items users edit keep a history through `create_history`, shown on the History page.
 * [ ] Every catalogue exports and imports as JSON and CSV, and all settings as one JSON file.
+* [ ] Nothing is locked in: the app runs with no other X-app, X-DE or NixOS, uses no other app's code, and keeps its data in one SQLite or JSON file with a published schema.
 * [ ] The app runs the X-App plugin host, with its built-in plugins as packages of their own, its plugin kinds declared, X-App's Plugins page and its trust note in the README.
 * [ ] The daemon or server notifies the user through X-App's notification modules, with a Notifications section in settings.
 * [ ] Tests exist for the behaviour that is written, and `oxlint` is clean.
