@@ -24,7 +24,7 @@ The UIs:
 * The desktop app is Electron's main process in `src/main`, its preload in `src/preload`, and the page in `src/web`. The main process keeps only what needs Electron or the screen: windows, the tray icon and menus, file dialogs, opening folders and links, the page's theme, the system's idle time, the app's links handed over from a second launch, and showing the daemon's notifications.
 * The desktop app's main process forwards the preload bridge's calls to its local daemon over the socket, and passes the daemon's events on to every window. There is no list of daemons to choose from and no remote daemon to switch to. The one exception is a device too small to keep a copy, such as Glass XE or a watch: its first start offers a thin-client mode under Advanced, pinned to one host once chosen, which shows that host's copy and keeps none of its own.
 * An Android app keeps its own copy and syncs it with the app's other copies, since Android cannot keep a Node daemon running, doing the daemon's work while it is open and handing the operating system ahead of time whatever must happen while it is closed, such as notifications through Capacitor's local notifications.
-* An app whose phone must stay reachable while the app is closed, such as X-Control, where the phone is itself a device the computers talk to, runs its phone-side work in an Android foreground service through X-App's `XLibsForegroundService`, with a notification that says so. The page drives that service as it would a daemon, and it needs no other device to work.
+* An app whose phone must stay reachable while the app is closed, such as X-Control, where the phone is itself a device the computers talk to, runs its phone-side work in an Android foreground service that X-App provides, with a notification that says so. The page drives that service as it would a daemon, and it needs no other device to work.
 
 Work bound to one machine:
 
@@ -50,7 +50,7 @@ Starting and stopping a local daemon:
 * Closing the window ends only the window. The tray icon, where the app has one, keeps the main process open. The daemon keeps running until the user stops it from Settings or the tray, or turns off "Keep running in the background", after which it stops once the last window has closed.
 * The daemon sends the app's desktop notifications, as [Notifications](/standards/application/features/#notifications) sets out.
 
-The shared pieces are in X-App: `local_daemon` for the socket, the calls over it, the events and starting the daemon, `server/call_table` for serving a table of calls on it, `autostart` for the login entry, `electron/tray` for the tray icon, and `agent/scheduled_notices` for reminders due at set moments.
+All of this is X-App's: the socket and the calls over it, starting the daemon, the login entry, the tray icon and reminders due at set moments. The [X-App README](https://github.com/x-tech-laboratories/X-App#readme) names the modules.
 
 ## APIs and MCP
 
@@ -60,10 +60,10 @@ Other programs reach an app's data as well as its own page does, so it can be sc
 * Every call is described once in an X-App `api_spec`: what it does in plain words, and a JSON Schema for each argument. The spec is typed against the app's method table, so a call without one fails to compile.
 * The server serves the same calls three ways from that one spec:
   * the app's own API, `POST /api/call/<method>` for every app, which takes the arguments as a JSON list in order or by name as a JSON object;
-  * `GET /api/openapi.json`, an OpenAPI 3.1 document from `openapi_document`;
-  * `/api/mcp`, every call except calls marked `page_only`, reached through the MCP tools `search_tools`, `run_read_tool` and `run_tool` (or each call as its own tool where the app sets `mcp_listing: "all"`) over streamable HTTP from X-App `server/mcp`, which wraps the official SDK (`@modelcontextprotocol/server`).
+  * `GET /api/openapi.json`, an OpenAPI 3.1 document;
+  * `/api/mcp`, every call except calls marked `page_only`, reached through the MCP tools `search_tools`, `run_read_tool` and `run_tool` (or each call as its own tool where the app sets `mcp_listing: "all"`) over streamable HTTP.
 * A call that only reads is named so (`list_`, `get_`, `search_` and the like) and is marked read-only to MCP clients. A change made through the API or MCP reaches open pages and devices as if made in the app.
-* A call or setting that only the user may change, such as a program's own rights or limits, is marked `page_only` in the app's `api_spec`. Where the answer depends on the arguments, such as writing one particular setting, the app gives `page_only_calls` a rule over them. Only a signed-in browser, or the desktop window through the daemon's socket, makes such a call: every token, a device's included, is refused, and MCP neither offers nor runs it. The OpenAPI document marks it. An app with nothing only the user may change marks nothing; the marking is for apps where a program or an AI client must not widen its own rights, such as CODEX's approvals and action policy. See [Accounts and signing in](#accounts-and-signing-in) for the tokens.
+* A call or setting that only the user may change, such as a program's own rights or limits, is marked `page_only` in the app's `api_spec`. Where the answer depends on the arguments, such as writing one particular setting, the app gives a rule over them. Only a signed-in browser, or the desktop window through the daemon's socket, makes such a call: every token, a device's included, is refused, and MCP neither offers nor runs it. The OpenAPI document marks it. An app with nothing only the user may change marks nothing; the marking is for apps where a program or an AI client must not widen its own rights, such as CODEX's approvals and action policy. See [Accounts and signing in](#accounts-and-signing-in) for the tokens.
 * Values cross the API in the units the app stores, and the spec says which.
 * What the API returns leaves out keys and passwords for other services.
 * A local daemon that opens no network port offers MCP on 127.0.0.1 when the user turns it on.
@@ -92,7 +92,7 @@ Every app answers the same four read-only calls about the items it holds, and a 
 
 ## Accounts and signing in
 
-Every app whose users sign in does it the same way, so a user meets one sign-in page, one account page and one set of words in every app. The modules are `server/account_store` and `server/account_sign_in` on the server, and `web/accounts`, `web/react/sign_in` and `web/react/accounts` on the page.
+Every app whose users sign in does it the same way, so a user meets one sign-in page, one account page and one set of words in every app. Signing in, the account page and tokens are X-App's, and the [X-App README](https://github.com/x-tech-laboratories/X-App#accounts) names the modules.
 
 Who signs in:
 
@@ -104,20 +104,20 @@ Who signs in:
 
 The sign-in page:
 
-* `SignInForm` asks for the password. Once the password is right, and only if the user has turned on a second factor, it asks for the code from an authenticator app or a recovery code.
-* A "Keep me signed in" box is unticked by default. Unticked, the session ends when the browser closes; ticked, it lasts until the owner signs it out, or the cookie is cleared. The server can bound both lengths (`session_seconds`, `remembered_seconds`).
+* The sign-in page asks for the password. Once the password is right, and only if the user has turned on a second factor, it asks for the code from an authenticator app or a recovery code.
+* A "Keep me signed in" box is unticked by default. Unticked, the session ends when the browser closes; ticked, it lasts until the owner signs it out, or the cookie is cleared. The server can bound both lengths.
 * After five wrong tries from one address, that address waits a few minutes.
 
 Words: the app says "Sign in" and "Sign out", never "Log in" or "Log out", and "Keep me signed in". Refusals read "Wrong password." and "Too many tries; wait a few minutes."
 
 Account pages:
 
-* The sidebar's foot shows Your account, with a Sign out button beside it, between the theme and Settings (the `Shell`'s `user`, `user_href`, `on_logout` and `settings`).
-* Your account (`AccountView`) lets the owner change the password, turn the second factor on or off, see where they are signed in and sign any of those out, and make and revoke tokens.
+* The sidebar's foot shows Your account, with a Sign out button beside it, between the theme and Settings.
+* Your account lets the owner change the password, turn the second factor on or off, see where they are signed in and sign any of those out, and make and revoke tokens.
 * There is no Users page.
 
 Devices and programs:
 
 * Sync needs no account: linked devices know each other by their keys, as [Sync](/standards/application/data/#settings-sync-backups-and-history) sets out. A daemon's sessions and tokens stay on that daemon and never sync.
 * A program uses a token made on Your account, read-only unless the owner unticks that, sent as `Authorization: Bearer <token>`. A token cannot change the account it belongs to.
-* A token made when another web UI (Daemon settings, "Use another daemon…") signs in is a device's token, and one made on Your account is a program's token. X-App `server/account_store` keeps the difference as the token's `kind`. See [APIs and MCP](#apis-and-mcp) for the calls only the owner may make.
+* A token made when another web UI (Daemon settings, "Use another daemon…") signs in is a device's token, and one made on Your account is a program's token. The two kinds are kept apart. See [APIs and MCP](#apis-and-mcp) for the calls only the owner may make.
