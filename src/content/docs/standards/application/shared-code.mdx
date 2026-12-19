@@ -111,6 +111,16 @@ Keeping up with X-App:
 * Whoever works on an app, a person or an agent, runs `npx x-app-upgrade` first. When X-App has moved on, the update comes first, in a pull request of its own: move to the latest X-App, fix what Breaking lists, stop using what Deprecated lists, adopt what Added lists wherever the app could use it, and drop the app's own workarounds for what Fixed lists.
 * The app's `AGENTS.md` says so, as `x-app-new` writes it. A weekly workflow running X-App's `app-upgrade-issue` action keeps one `Update to X-App <version>` issue open while the app is behind, and `app-ci` shows the same notes in each run's summary.
 
+### Halon
+
+Halon is the X-Tech theme: one look for the apps and for the desktop around them. It is a design first, set out in its [design guide](https://github.com/x-tech-laboratories/X-Themes/blob/main/halon/THEME-DESIGN-GUIDE.md), and a set of stylesheets second. The same colour tokens are carried to the web, GTK, Qt, icons, the login screen, the boot splash and other programs.
+
+* The apps use Halon for the web, `@x-tech-laboratories/halon`: the token sheet, the widget styles and the Noto Sans font files. This website is drawn with it too.
+* A colour is decided once, in Halon's tokens. No style rule holds a literal colour, in Halon or in an app.
+* Light and dark are the same tokens with different values, so nothing is styled a second time for dark.
+* Every pair of text and background that Halon allows meets WCAG 2.1 AA in both themes, and Halon's own check keeps it so.
+* A new look for a widget is a change to the design guide first, then to the stylesheets that implement it.
+
 ## Plugins
 
 Every app can be extended with plugins, the same way in every app, so a plugin author meets one manifest, one set of extension points and one Plugins page, and a user meets one place to add, remove, view and configure them. Every app runs the X-App plugin host, even before anyone has written a plugin for it. The [X-App README](https://github.com/x-tech-laboratories/X-App#plugins) says how.
