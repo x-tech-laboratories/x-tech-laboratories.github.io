@@ -119,6 +119,7 @@ Halon is the X-Tech theme: one look for the apps and for the desktop around them
 * The styles of X-App's widgets are X-App's, kept beside the widgets and written from the tokens. X-App is the web port of Halon, as the GTK folder in X-Themes is the GTK port.
 * Structure, such as a sidebar's panes, how a tree indents and folds and how a dialog is laid out, is widget code in X-App. No theme changes it.
 * An app takes from Halon's web package, `@x-tech-laboratories/halon`, the token sheet and the Noto Sans font files. This website does too.
+* Halon is the default theme. Another theme takes its place by replacing the token sheet: it gives the same token names its own values. Until X-App can load one, [X-App #587](https://github.com/x-tech-laboratories/X-App/issues/587) tracks it.
 * A colour is decided once, in Halon's tokens. No style rule holds a literal colour, in X-App or in an app.
 * Light and dark are the same tokens with different values, so nothing is styled a second time for dark.
 * Every pair of text and background that Halon allows meets WCAG 2.1 AA in both themes, and Halon's own check keeps it so.
