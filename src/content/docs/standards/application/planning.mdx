@@ -12,7 +12,7 @@ How work is tracked, how far along each project is, and what is in focus. Part o
 * Issues carry GitHub's default labels (`bug`, `enhancement`, `documentation`, `question` and the rest) plus `chore` for maintenance users do not see and `security`. Milestones come in once the app releases versions, one per planned minor version.
 * `ROADMAP.md` holds the app's long-term direction only: a few high-level themes, each a short paragraph that links the issues or the search for its label. It has no checkboxes and no finished work.
 * There is no `CHANGELOG.md`. What shipped is in the GitHub release notes, which X-App's `app-release` action builds from the Conventional Commit titles since the previous release: `feat` under Added, `fix` under Fixed, `perf` and `refactor` under Changed and a `!` under Breaking, leaving out `chore`, `ci`, `build`, `test`, `docs` and merge commits. The README links the Releases page.
-* A feature another app could use is an issue in X-App (or X-Themes for styling) as well, linked from the app's issue.
+* A feature another app could use is an issue in X-App as well, linked from the app's issue.
 * A rule is written in one place: a standard, or a project's design doc. A standard says what every app does; how X-App does it is in X-App's docs. The rules of an app's own subject are in its own standard, `docs/standard.md` in its repository. The reasons for a rule are listed under it, folded, in two or three lines; a rule that explains itself has none. A project's `docs/decisions.md` is for decisions about its code and how it is built, and holds no rules.
   <details>
   <summary>Why</summary>

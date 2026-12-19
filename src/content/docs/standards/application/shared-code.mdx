@@ -116,7 +116,7 @@ Keeping up with X-App:
 Halon is the X-Tech theme: one look for the apps and for the desktop around them. It is its [design guide](https://github.com/x-tech-laboratories/Halon/blob/main/halon/THEME-DESIGN-GUIDE.md) and its tokens. Everything drawn with it, on the web, in GTK, in Qt, the icons, the login screen, the boot splash and other programs, reads the same tokens.
 
 * The tokens are in two groups. Appearance tokens, for colour, shadow and typeface, are what a theme is. Metric tokens, for spacing, the heights of controls and rows, radius and density, are kept apart from them, so density can change by device without touching colours.
-* The styles of X-App's widgets are X-App's, kept beside the widgets and written from the tokens. X-App is the web port of Halon, as the GTK folder in X-Themes is the GTK port.
+* The styles of X-App's widgets are X-App's, kept beside the widgets and written from the tokens. X-App is the web port of Halon, as the GTK folder in Halon's repository is the GTK port.
 * Structure, such as a sidebar's panes, how a tree indents and folds and how a dialog is laid out, is widget code in X-App. No theme changes it.
 * An app takes from Halon's web package, `@x-tech-laboratories/halon`, the token sheet and the Noto Sans font files. This website does too.
 * Halon is the default theme. Another theme is a plugin that works in any app: it gives the tokens, the metric tokens included, its own values, and can tune them for a particular app. A person installs a theme like any other plugin. Until X-App has that plugin kind, [X-App #587](https://github.com/x-tech-laboratories/X-App/issues/587) tracks it.
