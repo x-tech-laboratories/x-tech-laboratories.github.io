@@ -67,6 +67,7 @@ export default define_site({
 			sidebar: [
 				{ label: 'User guide', autogenerate: { directory: 'user' } },
 				{ label: 'Developer guide', autogenerate: { directory: 'developer' } },
+				{ slug: 'standard' },
 			],
 		},
 	],
