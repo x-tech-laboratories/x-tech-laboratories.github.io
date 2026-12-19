@@ -1,0 +1,119 @@
+---
+title: Shared code and plugins
+sidebar:
+  order: 4
+---
+
+What lives in X-App and Halon, what stays in an app, and how apps are extended. Part of the [Application Standard](/standards/application/).
+
+## Shared code
+
+Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. Styling lives in `@x-tech-laboratories/halon` (repo X-Themes). An app imports it and does not write its own copy.
+
+X-App is the base every app is built on. Besides the shared modules and widgets, it runs the app: the server, the desktop app's daemon and window, the phone host, and the page in its `Shell` with the Settings and History pages, sign-in, sync, backups, plugins and notifications. An app describes itself once and adds only its own features:
+
+* `define_app` names the app, its port, its features, its pages, its notifications and its plugins. A feature brings its tables, migrations, calls, their `api_spec`, setting defaults and histories; a page brings a sidebar entry, a view and settings sections.
+* A page that shows charts declares a `dashboard`: the data sets it offers, any cards it draws itself and the dashboard it starts with. The base app draws its dashboards on the page, each person adds, arranges and removes them from the page's own menu, and they are kept per page with that person's account. An app draws no fixed charts of its own beside them.
+* `run_server(app)`, `run_daemon(app)`, `run_desktop(app)`, `run_preload(app)` and `render_app(app_pages)` are an app's entry points, one line each.
+* An app declares its UI as data and builds none of it in JSX: it describes its entities, forms (`FormSpec`), record tables (`entity_records`) and settings (`SettingSpec`), and X-App draws them. An app's own JSX is limited to its entry point, what belongs to its own subject (such as a player's controls), and generic UI that no spec covers yet; only the last is a gap X-App closes. The plan is in X-App's [low-code](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code.md).
+* An entity owns its table: where an app uses Drizzle, `drizzle_table(entity)` generates the table, and `db:generate` producing no change shows the two match. An app does not write the same table by hand beside its entity.
+* An app changes the base through slots for the layout's parts and hooks on the server, the daemon and the desktop process. When it needs a hook that does not exist, X-App gains it; an app never keeps a copy of a base file.
+* X-App's presets carry the configs (`config/tsconfig/*.json` to extend, and `web_vite_config`, `android_vite_config`, `desktop_vite_config` and `vitest_config`), its flake's `lib` carries the Nix packages, module and shells, its `x-app-android` command makes and updates the Android project, and its composite actions (`app-ci`, `app-nix`, `app-android`, `app-dependabot-auto-merge`) carry CI, the Android release and Dependabot's auto-merge.
+* A new app starts from `npx x-app-new X-Foo`, which writes these few files once.
+
+Comes from X-App:
+
+* Agents and long runs: `agent/*` and `server/agents/*` (`AgentHub`, `LongRuns`, `TaskRunner`, the key login and the protocol).
+* Accounts and signing in: `server/account_store`, `server/account_sign_in`, `server/passwords`, `server/hash_password`, `server/totp`, `server/oidc`, and on the page `web/accounts`, `web/react/sign_in` and `web/react/accounts`; `agent/keys` for agent keys.
+* SQLite and sync: `sql` (the connection type, transactions and per-owner migrations), `drizzle` for typed queries, and `sync_engine`, `sync_peer`, `server/sync_peer_routes` and `sync_peer_discovery` for keeping devices alike.
+* Durations, sizes, times and formatting: `durations` and `web/format`. They wrap `parse-duration`, `Intl` and `pretty-bytes`; an app does not parse or format these itself.
+* The web shell and widgets: `Shell`, layout, badges, controls, tables, toasts, dialogs, menus, split panes and the `use_resource` states.
+* The hash router and the theme choice: `web/router` and `web/theme`.
+* Describing the API and serving it to other programs: `api_spec` and `server/mcp`.
+
+Comes from Halon:
+
+* The tokens (`halon-tokens.css`) and the widget stylesheets (`halon.css`). An app imports them once and does not restyle a widget.
+
+### What goes into X-App
+
+Code belongs in X-App unless it will always be tied to one app's subject. That is judged piece by piece: the question is whether another app could ever use it, not how many use it today.
+
+* Generic pieces always live in X-App: what apps declare (fields, forms, tables, views, settings) and the plumbing under them. When one exists, the other apps move onto it where that is possible and useful.
+* A piece that only its own app could ever want stays in that app, and plugs into X-App through the same slots, hooks and plugin kinds a shared piece uses.
+* A piece in X-App with one user names, in its X-App README row, which app is expected to use it next, or says why another could. One that can name neither is the app's own and moves back when the app is next touched.
+* Two apps holding their own copy of the same piece is a defect: whoever finds it moves it into X-App, or opens an issue in X-App for it.
+* Pieces move one at a time, as [Focus](/standards/application/planning/#focus) sets out.
+
+Adding to X-App:
+
+* Porting an app runs both ways: a port also pulls into X-App every feature the app has that X-App lacks and another app could use, so all the apps gain it.
+* A piece moves in a branch of X-App, and the app then imports it. The app does not keep a fork or a patched copy.
+* Every reusable style moves into Halon.
+* Before an app adds a widget, it looks in X-App; a near match is extended there rather than copied.
+* A module is one file per concern under a subpath: `server/...`, `agent/...`, `web/...`, `<name>.ts` at the top for plain helpers.
+* A module imports nothing from an app.
+* A widget has a test beside its behaviour and a short entry in the X-App README table.
+* A widget that needs a style gets it in Halon first.
+
+Widgets and external libraries:
+
+* Every shared UI feature lives in X-App.
+* X-App either writes the feature or wraps an external library.
+* An external library is chosen only when it matches or exceeds the in-house behaviour feature by feature.
+* The library is wrapped inside X-App. An app never imports it directly.
+* X-App adds only its own improvements and the parts the library lacks on top: Halon markup, accessibility, phone layout and keyboard paths.
+* The comparison that justified the choice is written in the X-App README row or the module header.
+* Current choices:
+  * `@tanstack/react-table` (headless) holds the table state inside the X-App `DataTable`.
+  * Drizzle ORM (pinned to 1.0.0-rc.5 until 1.0 is stable) types SQLite queries and writes migrations inside the X-App `drizzle` module; an app writes its schema with the builders X-App re-exports and never imports `drizzle-orm`.
+  * Shortcuts, menus, trees, dates, the Electron bridge and the window helpers are in-house.
+  * Rejected: tinykeys and hotkeys-js, electron-window-state, dnd-kit and pragmatic-drag-and-drop for now, and CRDT libraries.
+
+Versioning:
+
+* X-App is made of three layers, and from version 1.0 it promises two of them:
+  * **The core**, which runs an app: `define_app`, the daemon and server, sync, accounts, backups, the API and MCP. From 1.0 it is kept across releases, and a change is deprecated for a release first.
+  * **What apps declare**, the words an app is written in: entities, fields, forms, tables, views, settings and plugin kinds. From 1.0 it grows only by adding, and an existing declaration keeps meaning the same thing.
+  * **How it is drawn and done**: the widgets, field types, views and actions behind those words. This carries no promise, before 1.0 or after: it is free to change, and an app may supply its own.
+* Which module sits in which layer is listed in X-App's own docs.
+* Until 1.0 everything is in flux and nothing is promised, apart from what the [sync contract](https://github.com/x-tech-laboratories/X-App/blob/main/docs/connecting.md#the-sync-contract) already says. X-App and Halon are at 0.x: a breaking change is a new minor version and states what to change in the commit message, and every other change, a new feature included, is a patch version. So a new minor version always means an app has something to change.
+* From 1.0 they follow semver: a breaking change to the core or to what apps declare raises the major version.
+* `react`, `react-dom`, `fastify` and `@fastify/websocket` are `peerDependencies` of X-App, marked optional in `peerDependenciesMeta`, so a CLI or an agent installs neither.
+* An app depends on a caret range of X-App and Halon and installs its own single copy of React and Fastify.
+
+Keeping up with X-App:
+
+* An app runs on the latest X-App. Each X-App version is a GitHub release `v<version>` whose notes group the changes under Breaking, Deprecated, Added, Fixed and Changed; a change that deprecates something says `Deprecated: <what>, use <instead>` in its commit body.
+* Whoever works on an app, a person or an agent, runs `npx x-app-upgrade` first. When X-App has moved on, the update comes first, in a pull request of its own: move to the latest X-App, fix what Breaking lists, stop using what Deprecated lists, adopt what Added lists wherever the app could use it, and drop the app's own workarounds for what Fixed lists.
+* The app's `AGENTS.md` says so, as `x-app-new` writes it. A weekly workflow running X-App's `app-upgrade-issue` action keeps one `Update to X-App <version>` issue open while the app is behind, and `app-ci` shows the same notes in each run's summary.
+
+## Plugins
+
+Every app can be extended with plugins, the same way in every app, so a plugin author meets one manifest, one set of extension points and one Plugins page, and a user meets one place to add, remove, view and configure them. Every app runs the X-App plugin host, even before anyone has written a plugin for it. The modules are `plugins`, `plugin_folder`, `plugin_install` and `server/plugin_files` for any side of the app, and `web/plugin_imports` and `web/react/plugins` on the page. They are named in the [X-App README](https://github.com/x-tech-laboratories/X-App#readme).
+
+What a plugin is:
+
+* A plugin is a plain object: a manifest (`id`, `name`, semver `version`, its `kind`, the `app` and `app_versions` it is meant for, the plugins it `requires` with their versions, and its `settings` fields) and a `start(context)`. An app does not write its own plugin manager, registry, manifest, storage adapter or list of plugins.
+* The app says once, in its shared types, what plugins may reach: its `hooks`, `providers`, `slots` and `services`, and the plugin kinds it takes (`kinds`), such as title catalogues and importers, or video sources. Plugins are written with `define_plugin<TheApp'sApi>`.
+* A plugin adds hooks, providers, commands, slot contents and settings only through its context. Everything it added is taken back when it stops, is turned off, fails to start or is removed. A plugin does not reach into the app any other way.
+* A plugin is encapsulated: its settings and its controls (a model picker, a store's sign-in, an import button) live in the plugin and show in its dialog on the Plugins page, never on the app's own pages or settings sections.
+* Hooks are the app's own events, such as `task.created`, called with `host.call`. A throwing hook is reported through `on_error` and the rest still run, so a hook does not veto an action; the app reads a flag on the hook's argument for that. Providers are the app's named choices, such as X-Stream's `video_source`; the app picks one by id with `host.provider`.
+* Where users make many things of one type, such as X-Monitor's checks, the type is the plugin and the things are the app's own items made from it, kept and edited on the app's own page. One plugin is not added per item.
+* Plugins start after the plugins they require. A plugin meant for another app or app version is refused, and one whose requirement is missing waits and starts when it arrives.
+
+Where plugins come from:
+
+* Built in, not baked in: the plugins an app ships are each a package of their own, added with `host.add` and loaded the same way as any other, and no app code imports or reaches into one directly. An app's own features that others could replace, such as a video source, a catalogue or an importer, are written as such plugins.
+* Added: the owner adds a plugin on the Plugins page from a `.zip` file or an https web address, and later from the shared X-Tech catalogue. The zip is a plugin folder (a `package.json` with its `x-plugin` entries) of at most 50 MB with no path leaving the folder. It is kept as a synced file named by its hash and listed in the synced `added_plugins` setting, so every device the owner links gets it and unpacks it into its plugins folder; Remove takes it off every device. Only folders an added plugin made are ever removed.
+* Folder plugins: each subfolder of the app's plugins folder holds a `package.json` with `"type": "module"` and `"x-plugin": { "server": "dist/server.js", "web": "dist/web.js" }`, one bundled ESM file per side. The server, agent and desktop daemon read them with `load_plugin_folder`; the page gets its side from `register_plugin_files` and `load_plugin_modules`, after `share_modules` has handed over the page's React.
+* A web folder plugin is imported from a `data:` URL, so the page's Content-Security-Policy has to allow `data:` scripts for it.
+* Added and folder plugins run with the app's full rights and are not sandboxed. The app's README says so, and only plugins the owner chose to add are loaded. An app that wants third-party plugins from strangers asks first, since that needs a sandbox X-App does not have.
+
+In the page:
+
+* Every app with plugins has a Plugins page, a row of the sidebar after the app's own pages, drawn by X-App from the plugin host (`AppPages.plugins`). It lists every plugin in one table, searched and grouped by kind, each with its name and description, kind, source (Built in or Added), version, state and an On switch, with Add plugin… among the table's tools. An app draws no plugin list of its own and has no Plugins section in Settings.
+* A plugin opens in a dialog, not a side pane: its kind, source, version and id, its On switch, its settings, why it cannot run when it cannot, and Remove when it was added.
+* On and off and every plugin's settings are kept in one synced setting, `plugins`, through `setting_plugin_storage`, so every device agrees. Settings marked secret are hidden on screen and left out of exports and API answers.
+* Plugin parts of the page are drawn with `PluginSlot`, which leaves out a part that throws without taking the page down. Plugin commands are bound with `use_plugin_shortcuts` and listed in menus with `plugin_menu_items`.
+* The page draws after `host.start()` has finished, since pages ask for what plugins provide as they mount. When sync brings an added or removed plugin, the host reloads its plugins.
