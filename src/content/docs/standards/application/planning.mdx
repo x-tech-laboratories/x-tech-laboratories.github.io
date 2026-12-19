@@ -9,7 +9,6 @@ How work is tracked, how far along each project is, and what is in focus. Part o
 ## Planning and tracking
 
 * Every piece of work, from a bug to a feature or a chore, is a GitHub issue in the app's repository. Nothing waits in a to-do file, a roadmap checkbox or a code comment: a `TODO` in code names its issue.
-* An issue is about the app, not about anyone's own use of it. Work that belongs to the maintainer's own setup or deployment is not an issue: moving to-dos into issues, such work goes back to the maintainer to track elsewhere.
 * Issues carry GitHub's default labels (`bug`, `enhancement`, `documentation`, `question` and the rest) plus `chore` for maintenance users do not see and `security`. Milestones come in once the app releases versions, one per planned minor version.
 * `ROADMAP.md` holds the app's long-term direction only: a few high-level themes, each a short paragraph that links the issues or the search for its label. It has no checkboxes and no finished work.
 * There is no `CHANGELOG.md`. What shipped is in the GitHub release notes, which X-App's `app-release` action builds from the Conventional Commit titles since the previous release: `feat` under Added, `fix` under Fixed, `perf` and `refactor` under Changed and a `!` under Breaking, leaving out `chore`, `ci`, `build`, `test`, `docs` and merge commits. The README links the Releases page.
