@@ -70,6 +70,14 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 * Tests live in `tests/` and are named for the behaviour they cover: `tests/scheduler.test.ts` for `src/server/scheduler.ts`. A change to behaviour changes a test in the same commit.
 * Secrets never sit in the repo, in config examples or in logs. A config names a file that holds the secret.
 * Licence: GPL-3.0-or-later in `package.json` and in `LICENSE`.
+  <details>
+  <summary>Why</summary>
+
+  * The suite exists to use AI to build software that stays open. Being picked up by others is not a goal, so a permissive licence would buy nothing that is wanted.
+  * WPE-Node is under MPL-2.0 instead: it is a general runtime any app may run on, and changes to WPE-Node itself stay open.
+
+  </details>
+
 * Commits use Conventional Commits (`feat(web): ...`, `fix(agent): ...`, `refactor: ...`). A breaking change uses `!`. A pull request's title is a Conventional Commit too, since a squash merge makes it the commit on `main` and the release notes are built from it. A commit made with a tool's help carries an `Assisted-by` trailer naming it.
 * The dev environment is the Nix flake or shell. `nix-shell nix/shell.nix` (or `nix develop ./nix`) gives Node and the tools the tests need.
 
