@@ -53,8 +53,22 @@ export default define_site({
 		{ slug: 'founder' },
 		{ label: 'Guidelines', autogenerate: { directory: 'guidelines' } },
 		{ label: 'Standards', autogenerate: { directory: 'standards' } },
-		{ slug: 'projects' },
+		{ label: 'Projects', items: [{ slug: 'projects', label: 'All projects' }, { mount: 'projects/x-tasks' }] },
 		{ slug: 'join' },
+	],
+	// Each app's docs stay in its own repository and are fetched from there when this site is built.
+	mounts: [
+		{
+			at: 'projects/x-tasks',
+			label: 'X-Tasks',
+			source: { repo: 'x-tech-laboratories/X-Tasks', path: 'docs', ref: 'main' },
+			edit_link: 'https://github.com/x-tech-laboratories/X-Tasks/edit/main/docs/',
+			collapsed: true,
+			sidebar: [
+				{ label: 'User guide', autogenerate: { directory: 'user' } },
+				{ label: 'Developer guide', autogenerate: { directory: 'developer' } },
+			],
+		},
 	],
 	files: readiness_badges,
 });
