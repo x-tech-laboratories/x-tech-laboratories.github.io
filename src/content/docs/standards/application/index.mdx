@@ -103,7 +103,7 @@ Every app reaches its users wherever they are, from one codebase:
 * [ ] Scripts `dev:server`, `dev:web`, `build`, `start`, `test`, `coverage`, `lint` exist and use the standard commands.
 * [ ] `config.example.json` runs the app as it stands.
 * [ ] Depends on `@x-tech-laboratories/x-app` and `@x-tech-laboratories/halon`; no re-implemented sign-in, agent, formatting, widget or theme code.
-* [ ] Imports Halon's tokens and stylesheet once; `app.css` holds layout only.
+* [ ] Imports Halon's tokens and X-App's widget styles once; `app.css` holds layout only.
 * [ ] Signing in uses the X-App accounts and says "Sign in" and "Sign out"; agents use the X-App agent modules.
 * [ ] Every call has an `api_spec` entry, and the server answers it at `POST /api/call/<method>` and offers `/api/openapi.json` and `/api/mcp`.
 * [ ] An app with calls or settings that only the user may change marks them `page_only`.

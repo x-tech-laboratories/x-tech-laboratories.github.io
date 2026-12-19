@@ -8,7 +8,7 @@ What lives in X-App and Halon, what stays in an app, and how apps are extended. 
 
 ## Shared code
 
-Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. Styling lives in `@x-tech-laboratories/halon` (repo X-Themes). An app imports it and does not write its own copy.
+Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. The look lives in `@x-tech-laboratories/halon` (repo X-Themes) as tokens, and [Halon](#halon) says what that covers. An app imports both and does not write its own copy.
 
 X-App is the base every app is built on. Besides the shared modules and widgets, it runs the app: the server, the desktop app's daemon and window, the phone host, and the page in its `Shell` with the Settings and History pages, sign-in, sync, backups, plugins and notifications. An app describes itself once and adds only its own features:
 
@@ -35,7 +35,7 @@ The [module table in the X-App README](https://github.com/x-tech-laboratories/X-
 
 Comes from Halon:
 
-* The tokens (`halon-tokens.css`) and the widget stylesheets (`halon.css`). An app imports them once and does not restyle a widget.
+* The tokens (`halon-tokens.css`). An app imports them once. The widget styles are X-App's; an app imports those once too and does not restyle a widget.
 
 ### What goes into X-App
 
@@ -57,12 +57,12 @@ Adding to X-App:
 
 * Porting an app runs both ways: a port also pulls into X-App every feature the app has that X-App lacks and another app could use, so all the apps gain it.
 * A piece moves in a branch of X-App, and the app then imports it. The app does not keep a fork or a patched copy.
-* Every reusable style moves into Halon.
+* Every reusable style moves into X-App, beside the widget it styles. A colour or a size it needs becomes a Halon token.
 * Before an app adds a widget, it looks in X-App; a near match is extended there rather than copied.
 * A module is one file per concern under a subpath: `server/...`, `agent/...`, `web/...`, `<name>.ts` at the top for plain helpers.
 * A module imports nothing from an app.
 * A widget has a test beside its behaviour and a short entry in the X-App README table.
-* A widget that needs a style gets it in Halon first.
+* A widget's style is written in X-App with the widget, from Halon's tokens.
 
 Widgets and external libraries:
 
@@ -113,14 +113,26 @@ Keeping up with X-App:
 
 ### Halon
 
-Halon is the X-Tech theme: one look for the apps and for the desktop around them. It is a design first, set out in its [design guide](https://github.com/x-tech-laboratories/X-Themes/blob/main/halon/THEME-DESIGN-GUIDE.md), and a set of stylesheets second. The same colour tokens are carried to the web, GTK, Qt, icons, the login screen, the boot splash and other programs.
+Halon is the X-Tech theme: one look for the apps and for the desktop around them. It is its [design guide](https://github.com/x-tech-laboratories/X-Themes/blob/main/halon/THEME-DESIGN-GUIDE.md) and its tokens. Everything drawn with it, on the web, in GTK, in Qt, the icons, the login screen, the boot splash and other programs, reads the same tokens.
 
-* The apps use Halon for the web, `@x-tech-laboratories/halon`: the token sheet, the widget styles and the Noto Sans font files. This website is drawn with it too.
-* A colour is decided once, in Halon's tokens. No style rule holds a literal colour, in Halon or in an app.
+* The tokens are in two groups. Appearance tokens, for colour, shadow and typeface, are what a theme is. Metric tokens, for spacing, the heights of controls and rows, radius and density, are kept apart from them, so density can change by device without touching colours.
+* The styles of X-App's widgets are X-App's, kept beside the widgets and written from the tokens. X-App is the web port of Halon, as the GTK folder in X-Themes is the GTK port.
+* Structure, such as a sidebar's panes, how a tree indents and folds and how a dialog is laid out, is widget code in X-App. No theme changes it.
+* An app takes from Halon's web package, `@x-tech-laboratories/halon`, the token sheet and the Noto Sans font files. This website does too.
+* A colour is decided once, in Halon's tokens. No style rule holds a literal colour, in X-App or in an app.
 * Light and dark are the same tokens with different values, so nothing is styled a second time for dark.
 * Every pair of text and background that Halon allows meets WCAG 2.1 AA in both themes, and Halon's own check keeps it so.
-* A new look for a widget is a change to the design guide first, then to the stylesheets that implement it.
-* From 1.0 Halon keeps its token names: a token keeps its name and what it means, since an app's own CSS is written with them. Its class names are not promised. They are between Halon and X-App's widgets, and an app does not use them.
+* A new look for a widget is a change to the design guide first, then to the ports that implement it.
+* From 1.0 Halon keeps its token names: a token keeps its name and what it means, since an app's own CSS is written with them. The class names of the widget styles are X-App's and are not promised; an app does not use them.
+* Until the widget styles have moved, an app imports them from Halon as `halon.css`. [X-App #586](https://github.com/x-tech-laboratories/X-App/issues/586) tracks the move.
+
+<details>
+<summary>Why</summary>
+
+* The widget styles change with X-App's widgets, not with the theme, and a widget change needed a release in two repositories.
+* They sat beside the themes for other programs, which X-App has nothing to do with.
+
+</details>
 
 ## Plugins
 
