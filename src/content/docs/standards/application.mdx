@@ -311,7 +311,13 @@ Widgets and external libraries:
 
 Versioning:
 
-* X-App and Halon use semver. A breaking change raises the major version and states what to change in the commit message.
+* X-App is made of three layers, and from version 1.0 it promises two of them:
+  * **The core**, which runs an app: `define_app`, the daemon and server, sync, accounts, backups, the API and MCP. From 1.0 it is kept across releases, and a change is deprecated for a release first.
+  * **What apps declare**, the words an app is written in: entities, fields, forms, tables, views, settings and plugin kinds. From 1.0 it grows only by adding, and an existing declaration keeps meaning the same thing.
+  * **How it is drawn and done**: the widgets, field types, views and actions behind those words. This carries no promise, before 1.0 or after: it is free to change, and an app may supply its own.
+* Which module sits in which layer is listed in X-App's own docs.
+* Until 1.0 everything is in flux and nothing is promised, apart from what the [sync contract](https://github.com/x-tech-laboratories/X-App/blob/main/docs/connecting.md#the-sync-contract) already says. X-App and Halon are at 0.x: a breaking change is a new minor version and states what to change in the commit message.
+* From 1.0 they follow semver: a breaking change to the core or to what apps declare raises the major version.
 * `react`, `react-dom`, `fastify` and `@fastify/websocket` are `peerDependencies` of X-App, marked optional in `peerDependenciesMeta`, so a CLI or an agent installs neither.
 * An app depends on a caret range of X-App and Halon and installs its own single copy of React and Fastify.
 
