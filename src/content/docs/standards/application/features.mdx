@@ -13,9 +13,9 @@ Every app tells its user what they need to know while it is not in front of them
 Where notifications come from:
 
 * The daemon or the server decides when to notify, never the page, so notifications arrive with every window closed.
-* On the desktop they are shown through X-App's `agent/desktop_notify`: by the local daemon. Clicking one opens the app's link for the item, which opens the window on it.
+* On the desktop they are shown by the local daemon. Clicking one opens the app's link for the item, which opens the window on it.
 * On a phone, the page hands them to the operating system ahead of time through Capacitor's local notifications, wrapped in X-App, so they arrive while the app is closed.
-* A server sends them through the channels of X-App's `server/notify`: ntfy, a webhook, mail and Apprise. A channel's password or token is read from a file, never kept in the app's settings.
+* A server sends them through X-App's channels: ntfy, a webhook, mail and Apprise. A channel's password or token is read from a file, never kept in the app's settings.
 * A notification about an item has a key, so a newer one about the same item replaces the old one instead of piling up.
 
 In the page:
@@ -42,7 +42,7 @@ Every app offers these the same way, through X-App's building block for each. Un
 
 * How widgets look and behave is set by X-App's [UI design](https://github.com/x-tech-laboratories/X-App/blob/main/docs/ui-design.md), carried by its widgets, and their visual style by the [Design Guidelines](/standards/design#interface-style). An app gets both by using the widgets and does not restyle or redraw one.
 * Pages draw their look from Halon: `halon-tokens.css` for colours, spacing and type, `halon.css` for the widget styles. An app's own `app.css` holds layout only and uses the tokens, never raw colours.
-* Light and dark themes come from the tokens and the `web/theme` choice. An app does not ship its own theme switch.
+* Light and dark themes come from the tokens and X-App's theme choice. An app does not ship its own theme switch.
 * Colours are the [Design Guidelines](/standards/design) scheme: Baby Blue `#0088ff` and white. The font is Noto Sans for all text, headings included, through Halon's tokens and bundled with the app; Rajdhani appears only in the logo.
 * Names follow the [Design Guidelines](/standards/design) naming scheme: `X-` and a hyphen, then a descriptive word (X-Backups, X-Nix). Where a hyphen is not allowed (package names, identifiers), the name is camel case (`XBackups`) or lower case with the hyphen kept (`x-backups`), as the platform allows.
 * Logos come from the `logo` folder in the [branding folder](https://github.com/x-tech-laboratories/.github/tree/main/branding) of the organisation's `.github` repository.

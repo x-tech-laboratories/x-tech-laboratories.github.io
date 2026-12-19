@@ -57,19 +57,19 @@ Rules per target:
 * The web, desktop and mobile apps share one `src/web` React tree, and each is a UI onto a daemon, as [Daemon and UI](/standards/application/building/#daemon-and-ui) sets out. The desktop app loads the tree in the renderer and reaches a daemon through a preload bridge and the main process.
 * A mobile app loads the built `src/web` page in Capacitor and reaches a daemon over its API. Phone features such as the camera or notifications come through Capacitor plugins, wrapped in X-App.
 * A Linux phone app is the desktop app's built main process, preload and page, run unchanged by [WPE-Node](https://github.com/WPE-Node/wpe-node) on WPE WebKit instead of Chromium, so it draws through the GPU on phones Chromium cannot use, such as the PinePhone's OpenGL ES 2.0 Mali-400, and plays media through GStreamer. The app's flake exports it as `packages.wpe-node`, built by X-App's `lib.wpe_node_package` on WPE-Node's `lib.wrap_app`, which bundles its preload at build time and builds its native modules for the Node it runs on. The same package runs on the Linux desktop in far less memory than Electron. Like the desktop app, it runs its own daemon, which keeps the app's copy and syncs it with the others.
-* A page works at phone width, through the X-App `Shell` and the widgets' phone layouts.
-* Every app's sidebar ends in the same foot, drawn by the `Shell` and pinned to the sidebar's bottom while the rows above it scroll: the sync button in an app that syncs, then the app's other rows, then the theme, then the signed-in user and Sign out, then Settings, last. None of these sits in the top bar, which holds only the brand and the app's tools.
+* A page works at phone width, through X-App's page shell and the widgets' phone layouts.
+* Every app's sidebar ends in the same foot, drawn by X-App and pinned to the sidebar's bottom while the rows above it scroll: the sync button in an app that syncs, then the app's other rows, then the theme, then the signed-in user and Sign out, then Settings, last. None of these sits in the top bar, which holds only the brand and the app's tools.
 * The daemon owns the app's storage, a JSON store or SQLite as the data needs; every UI and agent reaches it only through a daemon.
 * A phone app that must work offline keeps its own SQLite copy and syncs it with the app's other copies through the X-App sync modules; its page reaches that copy only through the app's bridge.
 * A daemon or an agent never shells out when a Node API does the job.
 
 Data and migrations (an app with a SQLite store):
 
-* The store is code in `src/shared` that runs unchanged in the daemon and in a phone's page, on the X-App `SqlDatabase`. It imports nothing from the DOM or from `node:` modules.
+* The store is code in `src/shared` that runs unchanged in the daemon and in a phone's page, on X-App's database interface. It imports nothing from the DOM or from `node:` modules.
 * An app with several parts, such as a workout log and a food diary, keeps each in its own folder under `src/shared/<feature>/` with its own tables, calls and settings, and a list of features names them. Each feature's migrations are its own, run through `migrate(database, steps, { owner })`, so features change without renumbering each other's steps.
-* Tables are written once as a Drizzle schema (`schema.ts`, with the builders X-App re-exports). `drizzle-kit generate` writes each change as a migration, `x-app-bundle-migrations` turns the migration folders into an `index.ts` the server, the desktop app and the phone's page all import, and `synced_tables(...)` reads the sync list, parents first, from the schema's primary keys. A released migration is never edited, only followed by a new one; data a migration only moves is made with `drizzle-kit generate --custom`.
+* Tables are written once as a Drizzle schema (`schema.ts`, with the builders X-App re-exports). `drizzle-kit generate` writes each change as a migration, `x-app-bundle-migrations` turns the migration folders into an `index.ts` the server, the desktop app and the phone's page all import, and the sync list is read, parents first, from the schema's primary keys. A released migration is never edited, only followed by a new one; data a migration only moves is made with `drizzle-kit generate --custom`.
 * Rows have ids that every device can make on its own, such as a UUID, and never an auto-incrementing key, since two devices would reuse it.
-* Queries go through `drizzle_of(database)` from X-App. Raw SQL is for what Drizzle does not express, such as `COLLATE NOCASE` or ordering by `rowid`.
+* Queries go through X-App's Drizzle wrapper. Raw SQL is for what Drizzle does not express, such as `COLLATE NOCASE` or ordering by `rowid`.
 * The browser page imports only types from the stores, plus a small file that names the calls and the page's api, so the stores, their migrations and Drizzle stay out of the bundle a server sends. A page that needs a setting's default reads it from a plain settings file with no imports, or from the server, never from a store.
 * A call that only reads is named `list_`, `get_`, `search_`, `lookup_` or `export_`, and any other call announces a change to the other pages and devices.
 
@@ -88,7 +88,7 @@ Every app reaches its users wherever they are, from one codebase:
 * [ ] Repo has `LICENSE` (GPL-3.0-or-later), `README.md`, `nix/flake.nix`, `nix/shell.nix`.
 * [ ] `package.json`: `"engines": { "node": ">=24" }`, `"license": "GPL-3.0-or-later"`, ESM.
 * [ ] Started from `x-app-new`, or laid out as it writes: `src/app.ts`, `src/features/`, `src/server|web|agent|shared`, plus `src/daemon|main|preload` for desktop, `tests/`, `docs/`, `nix/`.
-* [ ] The server, daemon, desktop, preload and page entry points are X-App's `run_server`, `run_daemon`, `run_desktop`, `run_preload` and `render_app`, given the app's `define_app`; no copy of a base file.
+* [ ] The server, daemon, desktop, preload and page entry points are one-line calls into X-App, given the app's `define_app`; no copy of a base file.
 * [ ] The app ships on the web, the desktop and Android from one `src/web` tree, or its `README.md` names the limit that rules a target out.
 * [ ] All of the app's work runs in one daemon that runs on any host; every UI talks only to the daemon on its own machine, and work bound to another machine is asked for through signed request rows.
 * [ ] The root `tsconfig.json` references one `config/tsconfig.<target>.json` per target, each extending `config/tsconfig.base.json` and X-App's preset; the Vite and Vitest configs sit in `config/` too.
@@ -96,16 +96,16 @@ Every app reaches its users wherever they are, from one codebase:
 * [ ] `config.example.json` runs the app as it stands.
 * [ ] Depends on `@x-tech-laboratories/x-app` and `@x-tech-laboratories/halon`; no re-implemented sign-in, agent, formatting, widget or theme code.
 * [ ] Imports Halon's tokens and stylesheet once; `app.css` holds layout only.
-* [ ] Signing in uses the X-App accounts (`register_accounts`, `SignInForm`, `AccountView`) and says "Sign in" and "Sign out"; agents use the X-App agent modules.
+* [ ] Signing in uses the X-App accounts and says "Sign in" and "Sign out"; agents use the X-App agent modules.
 * [ ] Every call has an `api_spec` entry, and the server answers it at `POST /api/call/<method>` and offers `/api/openapi.json` and `/api/mcp`.
 * [ ] An app with calls or settings that only the user may change marks them `page_only`.
 * [ ] The app answers `list_item_kinds`, `search_items`, `get_items` and `list_item_changes`, and `get_item_texts` when its items have text beyond their snippet, and its item links are `x-<app>://<kind>/<id>`.
 * [ ] A Settings page in the sidebar's foot, with a Tokens section and Daemon settings folded at the end, and a History page in the sidebar.
 * [ ] Every device keeps its own copy, which syncs with the others as a linked peer through the X-App sync modules over js-libp2p, on a sync port from 10000 to 32767; there is no server and no Connections section.
-* [ ] An app that syncs shows `SyncButton` in its sidebar's foot on every device that syncs.
+* [ ] An app that syncs shows X-App's sync button in its sidebar's foot on every device that syncs.
 * [ ] The web UI is served over https only; a daemon's self-signed certificate is reached only after the user trusts it, through the X-App certificate modules.
 * [ ] Data is backed up daily through the X-App backups, before every replace, with a Backups section in settings.
-* [ ] Items users edit keep a history through `create_history`, shown on the History page.
+* [ ] Items users edit keep a history through X-App's history, shown on the History page.
 * [ ] Every catalogue exports and imports as JSON and CSV, and all settings as one JSON file.
 * [ ] Nothing is locked in: the app runs with no other X-app, X-DE or NixOS, uses no other app's code, and keeps its data in one SQLite or JSON file with a published schema.
 * [ ] The app runs the X-App plugin host, with its built-in plugins as packages of their own, its plugin kinds declared, X-App's Plugins page and its trust note in the README.
