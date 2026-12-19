@@ -34,14 +34,14 @@ Each project carries one of four maturity labels, set out in the
 
 | Project | What it is | Maturity |
 | --- | --- | --- |
-| [X-Backups](#x-backups) | Borg backups for all your machines, from one web page | Beta Testing |
+| [X-Backups](#x-backups) | Borg backups for all your machines, from one web page | Experimental |
 | [X-Budget](#x-budget) | A monthly budget, planned once and measured every month | Experimental |
-| [X-Fitness](#x-fitness) | Workouts, diet and body measurements in one app | Beta Testing |
+| [X-Fitness](#x-fitness) | Workouts, diet and body measurements in one app | Experimental |
 | [X-App](#x-app) | The base app and shared library every X-app is built on | Experimental |
-| [X-Login](#x-login) | A LightDM login screen drawn as a web page, packaged for NixOS | Beta Testing |
+| [X-Login](#x-login) | A LightDM login screen drawn as a web page, packaged for NixOS | Experimental |
 | [X-Movies](#x-movies) | Your movies and TV shows, watched and still to watch | Beta Testing |
-| [X-Monitor](#x-monitor) | A network and system monitor for Linux | Beta Testing |
-| [X-Music](#x-music) | A desktop music player with a real library engine | Experimental |
+| [X-Monitor](#x-monitor) | A network and system monitor for Linux | Experimental |
+| [X-Music](#x-music) | A desktop music player with a real library engine | Under Development |
 | [X-Nix](#x-nix) | NixOS deployments across a fleet of machines, from one web page | Beta Testing |
 | [X-Plymouth](#x-plymouth) | A NixOS boot splash that pulses the NixOS logo | Beta Testing |
 | [X-Tasks](#x-tasks) | A to-do manager with projects, habits, rule tags and many views | Beta Testing |
@@ -55,7 +55,7 @@ backup, prune, check and compact on schedules X-Backups keeps itself. The page s
 large and healthy each backup is, maps what is backed up where, and lets you browse, compare,
 download and restore archives.
 
-**Maturity: Beta Testing.** Users and roles, single sign-on, a health API for X-Monitor and Prometheus, and
+**Maturity: Experimental.** It is in daily use, but backups matter too much to call it Beta yet. Users and roles, single sign-on, a health API for X-Monitor and Prometheus, and
 NixOS modules for the server and the agent all work. Creating repositories from the page,
 notifications and cloud sync are still to come.
 
@@ -89,7 +89,7 @@ timer; keep a food diary with around 80 nutrients against your targets; and trac
 with goals, trends and a 3D body shaped to your readings. It runs on the web, on the desktop and on
 Android, and syncs with your other devices and your own server.
 
-**Maturity: Beta Testing.** Workouts, diet, body tracking, training calculators, sync and a version history
+**Maturity: Experimental.** Workouts, diet, body tracking, training calculators, sync and a version history
 for every item all work.
 
 ![The X-Fitness overview, with today's energy and protein against targets and workouts per week](/screenshots/x-fitness.png)
@@ -119,7 +119,7 @@ makes no promise of a stable API yet.
 [web-greeter](https://github.com/JezerM/web-greeter), a greeter whose themes are written in HTML,
 CSS and JavaScript, and adds a Nix flake so it installs on NixOS.
 
-**Maturity: Beta Testing.** It logs in with web-greeter's own themes, one of which is shown below. A theme
+**Maturity: Experimental.** It logs in with web-greeter's own themes, one of which is shown below. A theme
 in the X-Tech style is still to come.
 
 ![The Dracula theme of the login screen, with the clock, session picker and power buttons](/screenshots/x-login.png)
@@ -152,7 +152,7 @@ network from one dashboard, and can act on what it watches: restart a service, r
 wake it over the network. Hosts you control run an optional agent that streams events as they
 happen; routers, switches and appliances are watched without one, over SSH, HTTP, DNS and ICMP.
 
-**Maturity: Beta Testing.** Monitors are plugins, logs from every host can be searched at once, and results
+**Maturity: Experimental.** Monitors are plugins, logs from every host can be searched at once, and results
 reach you through notifications, Prometheus, InfluxDB and MQTT. X-Monitor was called Vigil.
 
 ![The X-Monitor overview on a demo fleet](/screenshots/x-monitor.png)
@@ -168,7 +168,7 @@ model and power with a user interface people can re-layout and re-skin, and impo
 gmusicbrowser library. A track is a piece of music, not a file: it survives renames, moves, format
 changes and retagging, so your ratings and play history never get lost.
 
-**Maturity: Experimental.** The library, filtering, playback and gmusicbrowser import work; tag
+**Maturity: Under Development.** The library, filtering, playback and gmusicbrowser import work; tag
 writing, media keys and smart playlists are still to come.
 
 ![The X-Music main window, with the player, filter panes and song list](/screenshots/x-music.png)
