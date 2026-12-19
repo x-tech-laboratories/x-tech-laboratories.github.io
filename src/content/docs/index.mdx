@@ -1,10 +1,10 @@
 ---
 title: Home
-description: Technology, used creatively, for the people who use it.
+description: An experimental, AI-first platform and a set of free, self-hosted apps built on it.
 template: splash
 hero:
   title: Technology, used creatively, for the people who use it.
-  tagline: X-Tech Laboratories is an open source ecosystem of everyday apps, in the spirit of KDE and GNOME. The apps share one set of libraries, one design and one architecture, take the best of the products people already use, and connect to everything else through plugins and open standards. It began as one person's own toolkit, and anyone is welcome to use it or help build it.
+  tagline: X-Tech Laboratories is an experimental, AI-first platform and the free, self-hosted apps built on it. Each app is a web page served from your own machine, with desktop and Android apps that keep their own copy and sync with each other. All of them share one framework, so each app can aim to be the one complete tool for its job. It is one person's own toolkit, and anyone is welcome to use it.
   image: ../../../org/branding/icon/icon.svg
   actions:
     - text: Our apps
@@ -19,19 +19,34 @@ import { Card, CardGrid, LinkCard } from '@x-tech-laboratories/x-app/web/react/s
 ## What we stand for
 
 <CardGrid>
-  <Card title="One ecosystem">
-    Every X-app is built on the same libraries, the same design and the same architecture, so the apps look alike, behave alike and talk to each other. A fix or a feature in the shared layer reaches every app at once, and learning one app teaches you the rest.
+  <Card title="AI-first, held to tests">
+    Everything here is written by AI, directed by a developer who sets the goal and checks the result by using it. Code coverage, CI/CD, test-driven development and written standards catch what drifts, and every change must pass them. AI use is disclosed, and each project's `AGENTS.md` tells every agent how the project works.
   </Card>
-  <Card title="Extensible, configurable, interoperable">
-    Apps adapt to their users, not the other way round: plugins, settings, themes and layouts, built on open formats and standard protocols so they work with other tools. Every app has an API and an MCP server, so scripts, other apps and AI agents can use it too. When people want different things, the answer is a plugin or a setting, not a fork.
+  <Card title="One shared platform">
+    Every X-app is built on X-App, one framework with one design. What any app could use lives there: syncing, builds for the web, the Linux desktop, Linux phones and Android, the widgets and theme, and data storage. A fix or a feature in the framework reaches every app at once, and learning one app teaches you the rest.
   </Card>
-  <Card title="The best of what exists">
-    Each app starts from the products people already use, open source or not, and brings their best features together. It imports their data and connects to them where it can, so switching costs nothing and nothing is left behind.
+  <Card title="One domain, one app">
+    There is one app for each thing you set out to do, such as your tasks, your books or your films. Each starts from the products people already use, open source or not, brings their best features together and imports their data, so you are not left choosing between trade-offs.
   </Card>
-  <Card title="Built with AI, held to tests">
-    AI is what lets a small team, or one person, build a whole ecosystem. It is used in the open: disclosed, reviewed and guided by each project's `AGENTS.md`. CI/CD and tests carry the routine load, and every change must pass them.
+  <Card title="A solid core, extended by plugins">
+    Each app has a solid core, and what not everyone wants comes as plugins, settings, themes and layouts, through a plugin system built into the framework. Every app has an API and an MCP server, so scripts, other apps and AI agents can use it too. When people want different things, the answer is a plugin or a setting, not a fork.
+  </Card>
+  <Card title="Your data stays yours">
+    Everything is self-hostable and peer to peer by design: each device keeps its own copy of your data and they sync with each other, and no outside service holds it. The platform may be experimental, but import, export and regular backups are built into the framework every app runs on.
+  </Card>
+  <Card title="Low-code, in time">
+    The aim is for an app to be mostly a description: its data, its views and layouts, and the functions that react to what happens, with X-App doing the plumbing for the web, the desktop and the phone. The framework generates the plumbing and the generic parts of the interface. What an app does that no other does stays code.
   </Card>
 </CardGrid>
+
+## Where to start
+
+<CardGrid>
+  <LinkCard title="X-Tasks" description="The most finished app: a to-do manager with projects, habits and rule tags, on the desktop and on Android." href="/projects/#x-tasks" />
+  <LinkCard title="WPE-Node" description="Useful on its own: runs an Electron app on the system's WebKit and Node, without a bundled Chromium." href="https://github.com/WPE-Node/wpe-node" />
+</CardGrid>
+
+X-App, the framework underneath, works and every app depends on it, but it still changes daily and makes no promise of a stable API yet.
 
 ## Standards and guidelines
 
@@ -41,28 +56,49 @@ The [standards](/standards/) say how every X-app is built and how it looks. The 
   <LinkCard title="Application Standard" description="The architecture, APIs, plugins and release process every X-app shares." href="/standards/application/" />
   <LinkCard title="Design Guidelines" description="How every X-app looks and behaves." href="/standards/design/" />
   <LinkCard title="Extensible and interoperable" description="Let one project serve many needs." href="/guidelines/extensibility/" />
-  <LinkCard title="Consolidation" description="Bring the best of competing products together without losing their users." href="/guidelines/consolidation/" />
+  <LinkCard title="One domain, one app" description="One app for each thing you set out to do, with the best of what exists." href="/guidelines/consolidation/" />
   <LinkCard title="Automation" description="Let CI/CD carry the routine work." href="/guidelines/automation/" />
   <LinkCard title="Test-driven development" description="Make tests the contract every change must meet." href="/guidelines/testing/" />
   <LinkCard title="Prompting guidelines for agents" description="Tell every AI agent how your project works." href="/guidelines/prompting/" />
-  <LinkCard title="AI Readiness Score" description="Check how ready a project is for AI-assisted development." href="/guidelines/readiness/" />
+  <LinkCard title="AI Readiness Score" description="Check how ready a project is for AI-assisted development." href="/standards/readiness/" />
 </CardGrid>
 
 ## Our apps
 
 <CardGrid>
-  <LinkCard title="X-Backups" description="Borg backups for all your machines, from one web page." href="/projects/#x-backups" />
-  <LinkCard title="X-Budget" description="A budget you plan once and measure every month. Work in progress." href="/projects/#x-budget" />
-  <LinkCard title="X-Fitness" description="Workouts, diet and body measurements in one app." href="/projects/#x-fitness" />
-  <LinkCard title="X-App" description="The base app and shared library every X-app is built on." href="/projects/#x-app" />
-  <LinkCard title="X-Login" description="A LightDM login screen drawn as a web page, packaged for NixOS." href="/projects/#x-login" />
-  <LinkCard title="X-Media-Tracker" description="Your movies and TV shows, watched and still to watch." href="/projects/#x-media-tracker" />
-  <LinkCard title="X-Monitor" description="A network and system monitor for Linux, with an optional agent for the hosts it watches." href="/projects/#x-monitor" />
-  <LinkCard title="X-Music" description="A desktop music player with a real library engine. Work in progress." href="/projects/#x-music" />
-  <LinkCard title="X-Nix" description="NixOS deployments across a fleet of machines, from one web page." href="/projects/#x-nix" />
-  <LinkCard title="X-Plymouth" description="A NixOS boot splash that pulses the NixOS logo." href="/projects/#x-plymouth" />
   <LinkCard title="X-Tasks" description="A to-do manager with projects, habits and rule tags." href="/projects/#x-tasks" />
+  <LinkCard title="X-Movies" description="Your movies and TV shows, watched and still to watch." href="/projects/#x-movies" />
+  <LinkCard title="X-Books" description="Your books: to read, reading and read, with a reading journal, series and yearly goals." href="/projects/#more-projects" />
+  <LinkCard title="X-Games" description="Your games across platforms and stores, with playtime and the launchers that start them." href="/projects/#more-projects" />
+  <LinkCard title="X-Stream" description="A YouTube client that keeps your subscriptions, history and playlists without a Google account." href="/projects/#more-projects" />
+  <LinkCard title="X-Fitness" description="Workouts, diet and body measurements in one app." href="/projects/#x-fitness" />
+  <LinkCard title="X-Budget" description="A budget you plan once and measure every month. Work in progress." href="/projects/#x-budget" />
+  <LinkCard title="X-Music" description="A desktop music player with a real library engine. Work in progress." href="/projects/#x-music" />
+  <LinkCard title="X-Chat" description="A Matrix client that sorts every chat by platform, then server or space, then channel." href="/projects/#more-projects" />
+  <LinkCard title="CODEX" description="A personal knowledge base that files your tasks, notes, files and emails under one tree of subjects." href="/projects/#more-projects" />
+  <LinkCard title="X-Backups" description="Borg backups for all your machines, from one web page." href="/projects/#x-backups" />
+  <LinkCard title="X-Nix" description="NixOS deployments across a fleet of machines, from one web page." href="/projects/#x-nix" />
+  <LinkCard title="X-Monitor" description="A network and system monitor for Linux, with an optional agent for the hosts it watches." href="/projects/#x-monitor" />
+  <LinkCard title="X-Control" description="Remote access and control for your devices, over the KDE Connect protocol." href="/projects/#more-projects" />
+  <LinkCard title="X-Dev" description="Takes a feature or fix through fixed stages, one AI coding agent run per stage." href="/projects/#more-projects" />
 </CardGrid>
+
+## The platform
+
+<CardGrid>
+  <LinkCard title="X-App" description="The base app and shared library every X-app is built on." href="/projects/#x-app" />
+  <LinkCard title="WPE-Node" description="Runs an Electron app on the system's WebKit and Node instead of a bundled Chromium." href="/projects/#more-projects" />
+  <LinkCard title="X-DE" description="A Linux desktop environment that runs every app in one shared runtime. Early." href="/projects/#more-projects" />
+  <LinkCard title="X-Login" description="A LightDM login screen drawn as a web page, packaged for NixOS." href="/projects/#x-login" />
+  <LinkCard title="X-Plymouth" description="A NixOS boot splash that pulses the NixOS logo." href="/projects/#x-plymouth" />
+</CardGrid>
+
+## How it is built
+
+- **React** draws every interface, with one set of widgets and one theme.
+- **TypeScript on Node** runs each app's work. **Electron** wraps it for the desktop and **Capacitor** for Android, and the same page is served to any browser.
+- **Nix** builds everything, with NixOS modules for the services, and the desktop apps also ship as AppImage and Flatpak.
+- **WPE-Node and X-DE** are lighter ways to run the same apps. Every Electron app brings its own Chromium and Node, so each app added costs memory, disk and processor time. WPE-Node runs an app on the system's WebKit instead, and X-DE runs every app in one shared runtime.
 
 ## Principles
 
@@ -70,14 +106,16 @@ The [standards](/standards/) say how every X-app is built and how it looks. The 
 2. **Be open about the tools.** Disclosure is normal and expected, never a mark against a contribution.
 3. **Tests before trust.** Code is accepted because it is verified, not because of who or what wrote it.
 4. **Readable by people.** All code stays simple enough for a person to review and maintain without AI.
-5. **Respect licences and upstreams.** Credit the products and projects we learn from and build on, and follow their licences.
+5. **Respect licences and upstreams.** Credit the products and projects we learn from and build on, follow their licences, and send fixes back where a project welcomes them.
 6. **Lighten the load on maintainers.** Automation and AI should reduce the work of reviewing contributions, not add to it.
-7. **Share before you build.** A feature two apps could use goes in the shared libraries, and an idea that fits an existing app becomes a feature, setting or plugin there instead of a new app.
-8. **Extend, don't fork.** Settle differences with plugins, settings and open formats, so one app can serve many needs.
-9. **Share what works.** The apps, libraries, guidelines and tooling we build are all free software.
+7. **Share before you build.** A feature two apps could use goes in X-App, where every app gets it.
+8. **One domain, one app.** An idea that fits an existing app becomes a feature, setting or plugin there instead of a new app.
+9. **Extend, don't fork.** Settle differences with plugins, settings and open formats, so one app can serve many needs.
+10. **Share what works.** The apps, libraries, guidelines and tooling we build are all free software.
 
 ## Get involved
 
-X-Tech is built first for its founder's own daily use, in the open. Use the apps, ask for what you
-need, or help build them: read [how to get involved](/join). Everything happens at
+X-Tech is built by one person, first for their own daily use. If you are AI-friendly, curious about
+the framework, or both, you are welcome: use the apps, ask for what you need, or help build them.
+Read [how to get involved](/join). Everything happens at
 [github.com/x-tech-laboratories](https://github.com/x-tech-laboratories).

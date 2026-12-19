@@ -1,12 +1,10 @@
 #!/usr/bin/env node
-// Rescores every Awesome AI-Assisted Open Source entry and every X-Tech Laboratories repository with the ai-readiness package,
-// and writes src/data/readiness.json.
+// Rescores every X-Tech Laboratories repository with the ai-readiness package and writes src/data/readiness.json.
 // A repository that fails to score keeps its previous result.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { github, score } from 'ai-readiness';
 
-const AWESOME = new URL('../src/data/awesome.json', import.meta.url);
 const RESULTS = new URL('../src/data/readiness.json', import.meta.url);
 
 const token =
@@ -27,11 +25,10 @@ const previous = (() => {
 	}
 })();
 
-// The organisation's own public repositories get scores and badges too.
-const own = ((await github(token)('orgs/x-tech-laboratories/repos?type=public&per_page=100')) ?? [])
+// The organisation's own public repositories get scores and badges.
+const repos = ((await github(token)('orgs/x-tech-laboratories/repos?type=public&per_page=100')) ?? [])
 	.filter((r) => !r.fork && !r.archived && r.name !== '.github')
 	.map((r) => r.full_name);
-const repos = [...new Set([...JSON.parse(readFileSync(AWESOME, 'utf8')).map((e) => e.repo), ...own])];
 
 const results = {};
 for (const repo of repos) {

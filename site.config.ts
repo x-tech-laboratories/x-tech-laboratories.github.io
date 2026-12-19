@@ -1,4 +1,4 @@
-// The site's settings for the X-App site framework: its title, languages, sidebar, look and the badge files it adds.
+// The site's settings for the X-App site framework: its title, sidebar, look and the badge files it adds.
 import { readFileSync } from 'node:fs';
 import { define_site, type ExtraFile } from '@x-tech-laboratories/x-app/site/model';
 
@@ -23,8 +23,7 @@ function readiness_badges(): ExtraFile[] {
 
 export default define_site({
 	title: 'X-Tech Laboratories',
-	description:
-		'An open source ecosystem of everyday apps that share one set of libraries, one design and one architecture, built with AI in the open.',
+	description: 'An experimental, AI-first platform and a set of free, self-hosted apps built on it, sharing one framework and one design.',
 	site: 'https://x-tech-laboratories.github.io',
 	content: 'src/content/docs',
 	logo: './org/branding/logo/x-tech-laboratories.svg',
@@ -36,9 +35,9 @@ export default define_site({
 	],
 	edit_link: 'https://github.com/x-tech-laboratories/x-tech-laboratories.github.io/edit/main/',
 	last_updated: true,
-	locales: {
-		root: { label: 'English', lang: 'en' },
-		es: { label: 'Español', lang: 'es' },
+	redirects: {
+		'/guidelines/readiness/': '/standards/readiness/',
+		'/awesome/': '/',
 	},
 	css: [
 		'@x-tech-laboratories/halon/halon-tokens.css',
@@ -48,15 +47,13 @@ export default define_site({
 		'@fontsource/noto-sans/500.css',
 		'@fontsource/noto-sans/600.css',
 		'@fontsource/noto-sans/700.css',
-		'./src/styles/theme.css',
 	],
 	sidebar: [
-		{ slug: '', label: 'Home', translations: { es: 'Inicio' } },
+		{ slug: '', label: 'Home' },
 		{ slug: 'founder' },
-		{ label: 'Guidelines', translations: { es: 'Guías' }, autogenerate: { directory: 'guidelines' } },
-		{ label: 'Standards', translations: { es: 'Estándares' }, autogenerate: { directory: 'standards' } },
+		{ label: 'Guidelines', autogenerate: { directory: 'guidelines' } },
+		{ label: 'Standards', autogenerate: { directory: 'standards' } },
 		{ slug: 'projects' },
-		{ slug: 'awesome' },
 		{ slug: 'join' },
 	],
 	files: readiness_badges,

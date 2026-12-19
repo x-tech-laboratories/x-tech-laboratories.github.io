@@ -1,13 +1,16 @@
 ---
 title: AI Readiness Score
-description: A four-point check of how ready an open source project is for AI-assisted development.
+description: An eight-point check of how ready an open source project is for AI-assisted development.
 sidebar:
-  order: 9
+  order: 4
 ---
 
-The AI Readiness Score measures how well a project is set up to accept AI-assisted contributions
-safely. It has eight checks, one point each, and every check can be verified from public data about
-the repository.
+The AI Readiness Score measures how well a project is set up for AI-assisted development. It sits
+with the standards because both set out the same thing from two sides: the
+[Application Standard](/standards/application) says how an X-app is built so that software written
+by AI comes out good and usable, and the score checks from outside that the mechanisms this relies
+on are in place. It has eight checks, one point each, and every check can be verified from public
+data about the repository.
 
 | Check | What counts | Guideline |
 | --- | --- | --- |
@@ -63,17 +66,17 @@ when it drops below a minimum:
 
 ## Add a badge
 
-Every project on [Awesome AI-Assisted Open Source](/awesome/) and every X-Tech Laboratories repository gets a
-[shields.io](https://shields.io) badge that updates weekly. Replace `OWNER` and `REPO` with yours:
+Every X-Tech Laboratories repository gets a [shields.io](https://shields.io) badge that updates
+weekly. Replace `REPO` with the repository's name:
 
 ```md
-[![AI readiness](https://img.shields.io/endpoint?url=https://x-tech-laboratories.github.io/badges/OWNER/REPO.json)](https://x-tech-laboratories.github.io/guidelines/readiness/)
+[![AI readiness](https://img.shields.io/endpoint?url=https://x-tech-laboratories.github.io/badges/x-tech-laboratories/REPO.json)](https://x-tech-laboratories.github.io/standards/readiness/)
 ```
 
 For example, this website:
-[![AI readiness](https://img.shields.io/endpoint?url=https://x-tech-laboratories.github.io/badges/x-tech-laboratories/x-tech-laboratories.github.io.json)](/guidelines/readiness/)
+[![AI readiness](https://img.shields.io/endpoint?url=https://x-tech-laboratories.github.io/badges/x-tech-laboratories/x-tech-laboratories.github.io.json)](/standards/readiness/)
 
-To get a badge for another project, [suggest it for Awesome AI-Assisted Open Source](/awesome/#suggest-a-project).
+A project outside X-Tech can make its own badge from the checker's output.
 
 The checks are heuristics. If the checker gets your project wrong, please
 [open an issue](https://github.com/x-tech-laboratories/ai-readiness/issues).
