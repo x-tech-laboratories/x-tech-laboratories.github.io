@@ -59,7 +59,14 @@ Import and export:
 * All settings export and import as one JSON file, `{ app, kind: "settings", version, exported_at, settings }`. Settings that belong to one device are left out, and an import ignores keys the app does not know.
 * An export leaves out passwords, tokens and keys for other services.
 * Import and export are calls in the app's API, so programs and MCP clients can use them too. The Settings page offers each catalogue's import and export in that feature's section, and the settings file under a section called "Import and export".
-* Imports from other apps' formats, such as Trakt or Liftosaur, come on top of these, as bundled importer plugins.
+* Every app takes import and export plugins, and X-App guarantees it: `import` and `export` are plugin kinds X-App defines for every app. A plugin adds a format through the same contract JSON and CSV meet, so the calls, MCP and the Settings page all reach it. An app ships its subject's own formats as built-in plugins, and anyone may add another on the Plugins page. JSON and CSV are the base every app has without a plugin.
+* An importer that signs in to a service and fetches from it, such as one for Trakt, is not an import plugin: it keeps a plugin kind of the app's own and feeds the same import steps.
+  <details>
+  <summary>Why</summary>
+
+  * Leaving is only practical with formats other programs read. As X-App guarantees the plugins, no app has to be asked for a format, and a missing one is a plugin anyone can write.
+
+  </details>
 
 Where these do not fit, such as an app whose data is a cache of files or of another service, or a log that is never edited, the app's `README.md` says which it leaves out and why.
 
