@@ -157,8 +157,8 @@ Where plugins come from:
 
 In the page:
 
-* Every app with plugins has a Plugins page, a row of the sidebar after the app's own pages, drawn by X-App from the plugin host. It lists every plugin in one table, searched and grouped by kind, each with its name and description, kind, source (Built in or Added), version, state and an On switch, with Add plugin… among the table's tools. An app draws no plugin list of its own and has no Plugins section in Settings.
-* A plugin opens in a dialog, not a side pane: its kind, source, version and id, its On switch, its settings, why it cannot run when it cannot, and Remove when it was added.
+* Every app with plugins has a Plugins page, a row of the sidebar after the app's own pages, drawn by X-App from the plugin host. It lists every plugin in one table, searched and grouped by kind, each with its name and description, kind, source (Built in or Added), version, state and an Off/On switch, with Add plugin… among the table's tools. An app draws no plugin list of its own and has no Plugins section in Settings.
+* A plugin opens in a dialog, not a side pane: its kind, source, version and id, its Off/On switch, its settings, why it cannot run when it cannot, and Remove when it was added.
 * On and off and every plugin's settings are kept in one synced setting, so every device agrees. Settings marked secret are hidden on screen and left out of exports and API answers.
 * A plugin's part of the page that throws is left out without taking the page down. Plugin commands get shortcuts and are listed in menus.
 * The page draws after every plugin has started, since pages ask for what plugins provide as they mount. When sync brings an added or removed plugin, the host reloads its plugins.
