@@ -113,7 +113,7 @@ Keeping up with X-App:
 
 ### Halon and themes
 
-Halon is the X-Tech look, and the theme every app has by default. A look is a style: a design guide and a token sheet, kept in a repository of its own. Halon's is [Halon](https://github.com/x-tech-laboratories/Halon). A token sheet is written to the Open Theming Schema, which is kept outside X-Tech, so that other tools and other people's styles can use it too. The schema says which tokens a theme has and what each means; the file itself is in the W3C community group's [design tokens format](https://www.designtokens.org/).
+Halon is the X-Tech look, and the theme every app has by default. A look is a style: a design guide and a token sheet, kept in a repository of its own. Halon's is [Halon](https://github.com/x-tech-laboratories/Halon). A token sheet is written to the Open Theming Schema, which is kept outside X-Tech, so that other tools and other people's styles can use it too. The schema says which tokens a theme has and what each means; the file itself uses the [Design Tokens Community Group format](https://www.designtokens.org/), version 2025.10, and does not change it.
 
 * X-App draws every app. Structure, such as a sidebar's panes, how a tree indents and folds and how a dialog is laid out, is widget code in X-App, and so are the styles of its widgets. No theme changes either.
 * A theme sets values only. It gives the appearance tokens, for colour, shadow and typeface, its own values, and it may do the same for the metric tokens, for spacing, the heights of controls and rows, radius and density. X-App holds the default for every metric, and sets density by device.
