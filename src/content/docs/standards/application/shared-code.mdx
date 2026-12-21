@@ -57,7 +57,7 @@ Adding to X-App:
 
 * Porting an app runs both ways: a port also pulls into X-App every feature the app has that X-App lacks and another app could use, so all the apps gain it.
 * A piece moves in a branch of X-App, and the app then imports it. The app does not keep a fork or a patched copy.
-* Every reusable style moves into X-App, beside the widget it styles. A colour or a size it needs becomes a Halon token.
+* Every reusable style moves into X-App, beside the widget it styles. A colour it needs becomes a token whose value Halon sets, and a size a metric token whose default X-App holds.
 * Before an app adds a widget, it looks in X-App; a near match is extended there rather than copied.
 * A module is one file per concern under a subpath: `server/...`, `agent/...`, `web/...`, `<name>.ts` at the top for plain helpers.
 * A module imports nothing from an app.

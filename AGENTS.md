@@ -22,5 +22,5 @@ This repository is the X-Tech Laboratories website, a static site built with the
   changing either, since a change applies to every X-app.
 - Use [X-App](https://github.com/x-tech-laboratories/X-App) and [Halon](https://github.com/x-tech-laboratories/Halon)
   before writing your own code: check the module table in the X-App README first.
-- A feature another app could use belongs in X-App, or Halon for styling, with tests and a README row. If that is out
+- A feature another app could use belongs in X-App, its styles included, with tests and a README row. If that is out
   of reach, open an issue for it in X-App.
