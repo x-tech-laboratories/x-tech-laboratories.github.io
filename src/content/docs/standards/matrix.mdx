@@ -18,7 +18,7 @@ CI say what holds today.
 
 ✅ meets it · 🟡 meets part of it · ❌ does not meet it yet · ➖ does not apply to the app
 
-| App | [Stack](/standards/application#stack-per-target) | [Daemon + UI](/standards/application#daemon-and-ui) | [Platforms](/standards/application#platforms) | [API + MCP](/standards/application#apis-and-mcp) | [Accounts](/standards/application#accounts-and-signing-in) | [Settings](/standards/application#settings-sync-backups-and-history) | [Sync](/standards/application#settings-sync-backups-and-history) | [Backups](/standards/application#settings-sync-backups-and-history) | [History](/standards/application#settings-sync-backups-and-history) | [Import + Export](/standards/application#settings-sync-backups-and-history) | [Plugins](/standards/application#plugins) | [Notifications](/standards/application#notifications) | [CI/CD](/standards/application#testing-ci-and-delivery) | [Coverage floor](/standards/application#testing-ci-and-delivery) | [Branding](/standards/application#styling-and-branding) |
+| App | [Stack](/standards/application/#stack-per-target) | [Daemon + UI](/standards/application/building/#daemon-and-ui) | [Platforms](/standards/application/#platforms) | [API + MCP](/standards/application/building/#apis-and-mcp) | [Accounts](/standards/application/building/#accounts-and-signing-in) | [Settings](/standards/application/data/#settings-sync-backups-and-history) | [Sync](/standards/application/data/#settings-sync-backups-and-history) | [Backups](/standards/application/data/#settings-sync-backups-and-history) | [History](/standards/application/data/#settings-sync-backups-and-history) | [Import + Export](/standards/application/data/#settings-sync-backups-and-history) | [Plugins](/standards/application/shared-code/#plugins) | [Notifications](/standards/application/features/#notifications) | [CI/CD](/standards/application/delivery/#testing-ci-and-delivery) | [Coverage floor](/standards/application/delivery/#testing-ci-and-delivery) | [Branding](/standards/application/features/#styling-and-branding) |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | <span style={{ whiteSpace: "nowrap" }}>X-Backups</span> | ✅ | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ✅ | ❌ | ❌ | ❌ | ❌ | 🟡 | ❌ | ✅ |
 | <span style={{ whiteSpace: "nowrap" }}>X-Budget</span> | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ✅ |
@@ -34,7 +34,7 @@ CI say what holds today.
 Every app's CI builds, tests and lints each pull request, but none yet publishes every push to `main` as a release with X-App's `app-release`, so CI/CD is partly met everywhere; X-Tasks comes closest, building its Android and desktop packages on every push. X-App's `app-ci` action checks each app's coverage against the floor in its `vitest.config.ts`.
 
 Libraries and components whose host fixes their shape follow only the parts that apply to them, as
-the standard's scope sets out, and are left out of the matrix: X-App, Halon, RoboBuddy,
+the standard's scope sets out, and are left out of the matrix: X-App, Halon,
 ai-readiness, MOSAIC, X-Login and X-Plymouth.
 
 ## What each app still lacks

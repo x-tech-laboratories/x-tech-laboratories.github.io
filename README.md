@@ -7,7 +7,7 @@
 Source for <https://x-tech-laboratories.github.io>, the home page of the X-Tech Laboratories community.
 
 Built with the [X-App site framework](https://github.com/x-tech-laboratories/X-App#a-static-site) and drawn in
-[Halon](https://github.com/x-tech-laboratories/X-Themes/tree/main/halon), like the X-apps. Pages are MDX files in
+[Halon](https://github.com/x-tech-laboratories/Halon/tree/main/halon), like the X-apps. Pages are MDX files in
 `src/content/docs/`, and the sidebar is set in `site.config.ts`. Search, each page's outline and the light and
 dark themes come with the framework.
 The logo, hero image and favicon come from
