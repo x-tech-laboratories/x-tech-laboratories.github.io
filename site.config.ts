@@ -76,6 +76,8 @@ export default define_site({
 			source: { repo: 'x-tech-laboratories/X-App', path: 'docs', ref: 'main' },
 			edit_link: 'https://github.com/x-tech-laboratories/X-App/edit/main/docs/',
 			collapsed: true,
+			// The API reference, made from X-App's source when this site is built.
+			reference: { source: 'src', package: '@x-tech-laboratories/x-app' },
 			sidebar: [
 				{ label: 'Guides', autogenerate: { directory: 'guides' } },
 				{ slug: 'connecting' },
