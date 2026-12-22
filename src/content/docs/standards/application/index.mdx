@@ -115,7 +115,7 @@ Every app reaches its users wherever they are, from one codebase:
 * [ ] A Settings page in the sidebar's foot, with a Tokens section and Daemon settings folded at the end, and a History page in the sidebar.
 * [ ] Every device keeps its own copy, which syncs with the others as a linked peer through the X-App sync modules over js-libp2p, on a sync port from 10000 to 32767; there is no server and no Connections section.
 * [ ] An app that syncs shows X-App's sync button in its sidebar's foot on every device that syncs.
-* [ ] The web UI is served over https only; a daemon's self-signed certificate is reached only after the user trusts it, through the X-App certificate modules.
+* [ ] The web UI is served to other devices over https only, and over plain http only on the machine's local address; a daemon's self-signed certificate is reached only after the user trusts it, through the X-App certificate modules.
 * [ ] Data is backed up daily through the X-App backups, before every replace, with a Backups section in settings.
 * [ ] Items users edit keep a history through X-App's history, shown on the History page.
 * [ ] Every catalogue exports and imports as JSON and CSV, and all settings as one JSON file.
