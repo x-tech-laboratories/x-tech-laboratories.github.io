@@ -17,7 +17,7 @@ The daemon:
 * The daemon is one plain Node program in `src/server`, with no Electron in it. It owns everything that can run without a screen: the store and its migrations, accounts, the API and MCP, sync, backups, history, plugins, notifications, and scheduled and background work. <Rule id="daemon/plain-node" />
 * A feature goes in the daemon unless it cannot run there. Work that runs on a timer, such as a reminder, never lives in a UI. <Rule id="daemon/features-in-daemon" />
 * It serves the web page, the app's calls and their change events, `/api/openapi.json` and `/api/mcp`. One set of handlers answers every UI, wherever it runs. <Rule id="daemon/serves-all" />
-* On a server it runs headless, from the app's NixOS module or `npm start`, serving its web UI over https behind its owner's password, or behind a reverse proxy. For sync it is one more device of its owner's, always on, linked with Link a device like any other; it is not a hub. <Rule id="daemon/headless-server" />
+* On a server it runs headless, from the app's NixOS module or `npm start`, serving its web UI to other devices over https behind its owner's password, its own or a reverse proxy's on the same machine. For sync it is one more device of its owner's, always on, linked with Link a device like any other; it is not a hub. <Rule id="daemon/headless-server" />
 * On a desktop it runs as the app's local daemon, set out below. <Rule id="daemon/local-on-desktop" />
 
 The UIs:
