@@ -54,11 +54,70 @@ export default define_site({
 		{ slug: 'founder' },
 		{ label: 'Guidelines', autogenerate: { directory: 'guidelines' } },
 		{ label: 'Standards', autogenerate: { directory: 'standards' } },
-		{ label: 'Projects', items: [{ slug: 'projects', label: 'All projects' }, { mount: 'projects/x-tasks' }] },
+		{
+			label: 'Projects',
+			items: [
+				{ slug: 'projects', label: 'All projects' },
+				{ mount: 'projects/x-app' },
+				{ mount: 'projects/x-backups' },
+				{ mount: 'projects/x-fitness' },
+				{ mount: 'projects/x-nix' },
+				{ mount: 'projects/x-tasks' },
+			],
+		},
 		{ slug: 'join' },
 	],
-	// Each app's docs stay in its own repository and are fetched from there when this site is built.
+	// Each app's docs stay in its own repository and are fetched from there when this site is built. Pages a mount's
+	// sidebar does not list, such as plans and roadmaps, are still built but are not in the sidebar.
 	mounts: [
+		{
+			at: 'projects/x-app',
+			label: 'X-App',
+			source: { repo: 'x-tech-laboratories/X-App', path: 'docs', ref: 'main' },
+			edit_link: 'https://github.com/x-tech-laboratories/X-App/edit/main/docs/',
+			collapsed: true,
+			sidebar: [
+				{ label: 'Guides', autogenerate: { directory: 'guides' } },
+				{ slug: 'connecting' },
+				{ slug: 'ui-design' },
+				{ slug: 'decisions' },
+			],
+		},
+		{
+			at: 'projects/x-backups',
+			label: 'X-Backups',
+			source: { repo: 'x-tech-laboratories/X-Backups', path: 'docs', ref: 'main' },
+			edit_link: 'https://github.com/x-tech-laboratories/X-Backups/edit/main/docs/',
+			collapsed: true,
+			sidebar: [
+				{ label: 'User guide', autogenerate: { directory: 'user' } },
+				{ slug: 'architecture' },
+				{ label: 'App reviews', autogenerate: { directory: 'app-reviews' }, collapsed: true },
+			],
+		},
+		{
+			at: 'projects/x-fitness',
+			label: 'X-Fitness',
+			source: { repo: 'x-tech-laboratories/X-Fitness', path: 'docs', ref: 'main' },
+			edit_link: 'https://github.com/x-tech-laboratories/X-Fitness/edit/main/docs/',
+			collapsed: true,
+			sidebar: [
+				{ label: 'User guide', autogenerate: { directory: 'user' } },
+				{ label: 'Developer guide', autogenerate: { directory: 'developer' } },
+			],
+		},
+		{
+			at: 'projects/x-nix',
+			label: 'X-Nix',
+			source: { repo: 'x-tech-laboratories/X-Nix', path: 'docs', ref: 'main' },
+			edit_link: 'https://github.com/x-tech-laboratories/X-Nix/edit/main/docs/',
+			collapsed: true,
+			sidebar: [
+				{ label: 'User guide', autogenerate: { directory: 'user' } },
+				{ label: 'Developer guide', autogenerate: { directory: 'developer' } },
+				{ slug: 'decisions' },
+			],
+		},
 		{
 			at: 'projects/x-tasks',
 			label: 'X-Tasks',
