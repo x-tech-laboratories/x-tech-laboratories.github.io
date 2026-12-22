@@ -47,6 +47,7 @@ export default define_site({
 		'@fontsource/noto-sans/500.css',
 		'@fontsource/noto-sans/600.css',
 		'@fontsource/noto-sans/700.css',
+		'./src/components/rule.css',
 	],
 	sidebar: [
 		{ slug: '', label: 'Home' },
