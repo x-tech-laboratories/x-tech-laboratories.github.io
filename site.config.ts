@@ -56,8 +56,8 @@ export default define_site({
 		{ label: 'Standards', autogenerate: { directory: 'standards' } },
 		{
 			label: 'Projects',
+			slug: 'projects',
 			items: [
-				{ slug: 'projects', label: 'All projects' },
 				{ mount: 'projects/x-app' },
 				{ mount: 'projects/x-backups' },
 				{ mount: 'projects/x-fitness' },
