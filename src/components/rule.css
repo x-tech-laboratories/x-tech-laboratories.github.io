@@ -1,0 +1,16 @@
+/* A rule's id: small, quiet and kept on one line, wrapping below the rule's text as a whole when it does not fit. Its link scrolls the rule's text above it into view too. */
+.site-content a.rule-id {
+	display: inline-block;
+	white-space: nowrap;
+	color: var(--text-tertiary);
+	text-decoration: none;
+	scroll-margin-top: calc(var(--frame-height) + 25vh);
+}
+.site-content a.rule-id code {
+	font-size: var(--text-caption);
+	color: inherit;
+}
+.site-content a.rule-id:hover,
+.site-content a.rule-id:target {
+	color: var(--accent);
+}

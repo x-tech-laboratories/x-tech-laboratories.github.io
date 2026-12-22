@@ -4,6 +4,8 @@ sidebar:
   order: 6
 ---
 
+import { Rule } from '../../../../components/Rule.tsx';
+
 How an app's repository is laid out, written, tested and released. Part of the [Application Standard](/standards/application/).
 
 ## Repository layout and scripts
@@ -32,12 +34,12 @@ package.json
 tsconfig.json
 ```
 
-* A desktop app adds `src/daemon`, `src/main` and `src/preload`, each a call into X-App, and builds with `config/electron.vite.config.ts`. A mobile app adds `config/vite.android.config.ts` and `capacitor.config.json` at the root; its `build:android` script runs X-App's `x-app-android`, which makes the Capacitor project in `android/` from Capacitor's template, applies X-App's release settings and icons and syncs the page into it, so `android/` is generated on each build and kept out of git. A target the app does not have gets no folder.
-* `config/` holds every tool's config, and the npm scripts pass each with `-c` or `--config`. Only what the tools read from the root alone stays there: `package.json`, `tsconfig.json` and `capacitor.config.json`.
-* `tsconfig.json` at the root holds `references` only, since editors and `tsc -b` look for it there. The base and each target's `tsconfig.<target>.json` sit in `config/`, with their `include` paths starting `../`: `server` and `agent` use the Node types; `web` uses `jsx: react-jsx`, the `DOM` lib and `vite/client`.
-* `config.example.json` is the complete, working default config. `dev:server` runs against it.
-* `nix/` holds everything Nix: `app.nix` describing the app, `flake.nix` building its packages, NixOS module and shells with X-App's lib, its `flake.lock`, and `shell.nix`. The flake exposes the package, the modules and a dev shell, and is reached with `?dir=nix` (`github:x-tech-laboratories/X-Foo?dir=nix`, `nix build ./nix#default`, `nix develop ./nix`). `nix-shell nix/shell.nix` gives the same shell without flakes.
-* `docs/` holds anything longer than the README.
+* A desktop app adds `src/daemon`, `src/main` and `src/preload`, each a call into X-App, and builds with `config/electron.vite.config.ts`. A mobile app adds `config/vite.android.config.ts` and `capacitor.config.json` at the root; its `build:android` script runs X-App's `x-app-android`, which makes the Capacitor project in `android/` from Capacitor's template, applies X-App's release settings and icons and syncs the page into it, so `android/` is generated on each build and kept out of git. A target the app does not have gets no folder. <Rule id="layout/files" />
+* `config/` holds every tool's config, and the npm scripts pass each with `-c` or `--config`. Only what the tools read from the root alone stays there: `package.json`, `tsconfig.json` and `capacitor.config.json`. <Rule id="layout/config-folder" />
+* `tsconfig.json` at the root holds `references` only, since editors and `tsc -b` look for it there. The base and each target's `tsconfig.<target>.json` sit in `config/`, with their `include` paths starting `../`: `server` and `agent` use the Node types; `web` uses `jsx: react-jsx`, the `DOM` lib and `vite/client`. <Rule id="layout/root-tsconfig" />
+* `config.example.json` is the complete, working default config. `dev:server` runs against it. <Rule id="layout/example-config" />
+* `nix/` holds everything Nix: `app.nix` describing the app, `flake.nix` building its packages, NixOS module and shells with X-App's lib, its `flake.lock`, and `shell.nix`. The flake exposes the package, the modules and a dev shell, and is reached with `?dir=nix` (`github:x-tech-laboratories/X-Foo?dir=nix`, `nix build ./nix#default`, `nix develop ./nix`). `nix-shell nix/shell.nix` gives the same shell without flakes. <Rule id="layout/nix-folder" />
+* `docs/` holds anything longer than the README. <Rule id="layout/docs-folder" />
 
 Script names, the same in every app:
 
@@ -58,18 +60,18 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 
 ## Code conventions
 
-* TypeScript strict, ESM only. `package.json` has no `"type": "commonjs"`.
-* The shared base is X-App's `config/tsconfig/base.json`, which an app's `config/tsconfig.base.json` extends: `strict`, `allowImportingTsExtensions`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `moduleDetection: force`, and the unused-code and fallthrough checks. An app's configs set the same flags.
-* Relative imports end in `.ts` or `.tsx`. Node runs the server's `.ts` files directly; the build rewrites the extensions for packages.
-* `erasableSyntaxOnly` rules out `enum`, `namespace` and constructor parameter properties. Use unions, objects and plain fields.
-* Type-only imports use `import type`.
-* Names are snake_case: functions, variables, files. Types and React components are PascalCase.
-* Comments are one plain line. A comment says what the code does not.
-* Widgets are named exports. There are no default exports of widgets or components.
-* No class hierarchies for UI. Components are functions; shared state is a hook or a small module.
-* Tests live in `tests/` and are named for the behaviour they cover: `tests/scheduler.test.ts` for `src/server/scheduler.ts`. A change to behaviour changes a test in the same commit.
-* Secrets never sit in the repo, in config examples or in logs. A config names a file that holds the secret.
-* Licence: GPL-3.0-or-later in `package.json` and in `LICENSE`.
+* TypeScript strict, ESM only. `package.json` has no `"type": "commonjs"`. <Rule id="code/esm-only" />
+* The shared base is X-App's `config/tsconfig/base.json`, which an app's `config/tsconfig.base.json` extends: `strict`, `allowImportingTsExtensions`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `moduleDetection: force`, and the unused-code and fallthrough checks. An app's configs set the same flags. <Rule id="code/strict-flags" />
+* Relative imports end in `.ts` or `.tsx`. Node runs the server's `.ts` files directly; the build rewrites the extensions for packages. <Rule id="code/relative-import-extension" />
+* `erasableSyntaxOnly` rules out `enum`, `namespace` and constructor parameter properties. Use unions, objects and plain fields. <Rule id="code/no-enum-namespace" />
+* Type-only imports use `import type`. <Rule id="code/import-type" />
+* Names are snake_case: functions, variables, files. Types and React components are PascalCase. <Rule id="code/snake-case" />
+* Comments are one plain line. A comment says what the code does not. <Rule id="code/one-line-comments" />
+* Widgets are named exports. There are no default exports of widgets or components. <Rule id="code/no-default-export-widget" />
+* No class hierarchies for UI. Components are functions; shared state is a hook or a small module. <Rule id="code/no-ui-classes" />
+* Tests live in `tests/` and are named for the behaviour they cover: `tests/scheduler.test.ts` for `src/server/scheduler.ts`. A change to behaviour changes a test in the same commit. <Rule id="tests/follow-behaviour" />
+* Secrets never sit in the repo, in config examples or in logs. A config names a file that holds the secret. <Rule id="code/no-secrets" />
+* Licence: GPL-3.0-or-later in `package.json` and in `LICENSE`. <Rule id="code/licence" />
   <details>
   <summary>Why</summary>
 
@@ -78,49 +80,49 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 
   </details>
 
-* Commits use Conventional Commits (`feat(web): ...`, `fix(agent): ...`, `refactor: ...`). A breaking change uses `!`. A pull request's title is a Conventional Commit too, since a squash merge makes it the commit on `main` and the release notes are built from it. A commit made with a tool's help carries an `Assisted-by` trailer naming it.
-* The dev environment is the Nix flake or shell. `nix-shell nix/shell.nix` (or `nix develop ./nix`) gives Node and the tools the tests need.
+* Commits use Conventional Commits (`feat(web): ...`, `fix(agent): ...`, `refactor: ...`). A breaking change uses `!`. A pull request's title is a Conventional Commit too, since a squash merge makes it the commit on `main` and the release notes are built from it. A commit made with a tool's help carries an `Assisted-by` trailer naming it. <Rule id="code/commits" />
+* The dev environment is the Nix flake or shell. `nix-shell nix/shell.nix` (or `nix develop ./nix`) gives Node and the tools the tests need. <Rule id="code/nix-dev-env" />
 
 ## Security
 
-* Every repository has GitHub's code scanning (CodeQL's default setup), secret scanning with push protection, Dependabot alerts and Dependabot security updates turned on. They cost nothing on public repositories.
-* A pull request may not bring in a known vulnerability: X-App's change checks, run by `app-ci`, fail one that adds an npm advisory its base lacked, at any severity, and fail while a production dependency carries a high or critical advisory, however old. Dev-only and moderate advisories are listed in the run's summary and fixed as Dependabot's security updates arrive.
-* An advisory is resolved by an update, an `overrides` entry in `package.json` that moves the package to a fixed version, or replacing the package. One with no fix yet is an issue labelled `security`.
-* The app's own code is checked too: code scanning on every pull request, the `secrets` change check on every added line, security lint rules in X-App's lint preset, and the conformance tests that keep keys and passwords out of exports and API answers and refuse tokens on calls marked `page_only`.
+* Every repository has GitHub's code scanning (CodeQL's default setup), secret scanning with push protection, Dependabot alerts and Dependabot security updates turned on. They cost nothing on public repositories. <Rule id="security/code-scanning" />
+* A pull request may not bring in a known vulnerability: X-App's change checks, run by `app-ci`, fail one that adds an npm advisory its base lacked, at any severity, and fail while a production dependency carries a high or critical advisory, however old. Dev-only and moderate advisories are listed in the run's summary and fixed as Dependabot's security updates arrive. <Rule id="security/dependency-advisories" />
+* An advisory is resolved by an update, an `overrides` entry in `package.json` that moves the package to a fixed version, or replacing the package. One with no fix yet is an issue labelled `security`. <Rule id="security/advisory-follow-up" />
+* The app's own code is checked too: code scanning on every pull request, the `secrets` change check on every added line, security lint rules in X-App's lint preset, and the conformance tests that keep keys and passwords out of exports and API answers and refuse tokens on calls marked `page_only`. <Rule id="security/own-code-checked" />
 
 ## Testing, CI and delivery
 
-* `vitest` is the test runner in every repo. `npm test` is `vitest run`.
-* Tests live in `tests/` and are named for the behaviour: `tests/scheduler.test.ts`. A rendered component test is `tests/<widget>.test.tsx`.
-* A rendered test starts with `// @vitest-environment jsdom` and uses `@testing-library/react` (`render`, `screen`, `fireEvent` or `user-event`). Queries go by role and text, never by class.
-* Node code is tested without a DOM.
-* Tests fix dates and clocks (`vi.useFakeTimers` or an explicit `now` argument), use no network, and keep files in temp dirs.
-* Characterization tests come before a port or an extraction: pin the current behaviour of the module being moved, move it, then run the same tests against the new home.
+* `vitest` is the test runner in every repo. `npm test` is `vitest run`. <Rule id="tests/vitest" />
+* Tests live in `tests/` and are named for the behaviour: `tests/scheduler.test.ts`. A rendered component test is `tests/<widget>.test.tsx`. <Rule id="tests/location-and-names" />
+* A rendered test starts with `// @vitest-environment jsdom` and uses `@testing-library/react` (`render`, `screen`, `fireEvent` or `user-event`). <Rule id="tests/jsdom-line" /> Queries go by role and text, never by class. <Rule id="tests/query-by-role" />
+* Node code is tested without a DOM. <Rule id="tests/node-without-dom" />
+* Tests fix dates and clocks (`vi.useFakeTimers` or an explicit `now` argument), use no network, and keep files in temp dirs. <Rule id="tests/no-network" />
+* Characterization tests come before a port or an extraction: pin the current behaviour of the module being moved, move it, then run the same tests against the new home. <Rule id="tests/characterization-first" />
 
 What to test:
 
-* Every exported function with a rule in it.
-* Every widget's keyboard path and accessibility roles.
-* Every wire message shape.
-* Not tested: markup snapshots and styling.
+* Every exported function with a rule in it. <Rule id="tests/rule-functions" />
+* Every widget's keyboard path and accessibility roles. <Rule id="tests/keyboard-and-roles" />
+* Every wire message shape. <Rule id="tests/wire-messages" />
+* Not tested: markup snapshots and styling. <Rule id="tests/no-snapshots" />
 
 Linting and types:
 
-* `oxlint` is the linter in every repo. `npm run lint` is `oxlint`.
-* A clean lint is a condition for landing.
-* A rule override goes in `.oxlintrc.json` with a one-line reason each.
-* `tsc -b` (or the repo's `typecheck` script) is part of `build` and runs in CI.
+* `oxlint` is the linter in every repo. `npm run lint` is `oxlint`. <Rule id="lint/oxlint" />
+* A clean lint is a condition for landing. <Rule id="lint/clean" />
+* A rule override goes in `.oxlintrc.json` with a one-line reason each. <Rule id="code/oxlint-override-reason" />
+* `tsc -b` (or the repo's `typecheck` script) is part of `build` and runs in CI. <Rule id="lint/typecheck-in-build" />
 
 Coverage:
 
-* Every repo, app or library, measures test coverage with `@vitest/coverage-v8`, and CI checks it on every pull request.
-* The coverage floor is `coverage.thresholds` in `config/vitest.config.ts`: lines, statements, functions and branches. A run below the floor fails.
-* The floor only rises. Once coverage beats it by two points, the floor rises to one below the whole percent reached, committed with the change that reached it. The margin keeps coverage that shifts a few tenths between runs from changing the floor and failing CI. The floor is never lowered, and code is never excluded from coverage to stay above it.
-* All work raises coverage over time: new code comes with tests, and a change to untested code adds tests for it.
-* `npm run coverage` writes a raised floor into `config/vitest.config.ts`. X-App's vitest preset does this, so the app's config sets no `autoUpdate` of its own.
-* Coverage reports only to the terminal (`reporter: ['text']`), so a run writes no `coverage/` folder; the floor check needs nothing more.
-* A new repo sets its first floor from its first measured run.
-* A repo outside the TypeScript stack follows the same rule with its language's coverage tool, its floor kept in the repo.
+* Every repo, app or library, measures test coverage with `@vitest/coverage-v8`, and CI checks it on every pull request. <Rule id="tests/coverage-measured" />
+* The coverage floor is `coverage.thresholds` in `config/vitest.config.ts`: lines, statements, functions and branches. A run below the floor fails. <Rule id="tests/coverage-thresholds" />
+* The floor only rises. Once coverage beats it by two points, the floor rises to one below the whole percent reached, committed with the change that reached it. The margin keeps coverage that shifts a few tenths between runs from changing the floor and failing CI. The floor is never lowered, and code is never excluded from coverage to stay above it. <Rule id="tests/coverage-floor" />
+* All work raises coverage over time: new code comes with tests, and a change to untested code adds tests for it. <Rule id="tests/coverage-rises" />
+* `npm run coverage` writes a raised floor into `config/vitest.config.ts`. X-App's vitest preset does this, so the app's config sets no `autoUpdate` of its own. <Rule id="tests/coverage-auto-update" />
+* Coverage reports only to the terminal (`reporter: ['text']`), so a run writes no `coverage/` folder; the floor check needs nothing more. <Rule id="tests/coverage-text-only" />
+* A new repo sets its first floor from its first measured run. <Rule id="tests/first-floor" />
+* A repo outside the TypeScript stack follows the same rule with its language's coverage tool, its floor kept in the repo. <Rule id="tests/other-languages" />
 
 ```ts
 test: {
@@ -141,13 +143,13 @@ test: {
 
 Where it runs:
 
-* Local runs cover only the files changed, plus one `npm run coverage` before a pull request to commit a raised floor. CI runs the whole suite.
-* CI is one GitHub Actions workflow, `.github/workflows/ci.yml`, on push to `main`, on pull requests and on `workflow_dispatch`: Node 24, `npm ci`, `npm run build`, `npm run coverage`, a check that the run changed no file, so a raised floor is committed, `npm run lint`. An app's `ci` job runs these as X-App's `app-ci` action, and its `nix` job X-App's `app-nix` action, which runs `nix build ./nix#default` and the app's other packages, since that package is what gets deployed. Being actions, not reusable workflows, they keep the job names `ci` and `nix` the ruleset requires. X-App's own CI runs the same steps.
-* A pull request fails when coverage drops below the floor, and when it raises coverage past the floor without committing the new one.
-* `main` takes changes only through pull requests whose CI passes: a "Protect main" ruleset blocks deletion and force pushes, requires a pull request, and requires the CI job and the `nix` job without requiring the branch to be up to date, and sends pull requests through a merge queue that squashes them; the CI workflow also runs on `merge_group` so the queue gets its checks, and the repository allows auto-merge.
-* Dependabot keeps the npm dependencies current: `.github/dependabot.yml` has a weekly `npm` entry with two groups, `x-tech` for `@x-tech-laboratories/*`, so the Halon peer of X-App moves with it, and `npm` for third-party patch and minor updates; a third-party major update comes in its own pull request. The entry exempts `@x-tech-laboratories/*` from Dependabot's cooldown (`cooldown: exclude: ["@x-tech-laboratories/*"]`), which would otherwise hold back every release for three days; revisit that once X-App stabilizes and releases slow down. X-App carries the same file.
-* `.github/workflows/dependabot-auto-merge.yml` reads each Dependabot pull request with `dependabot/fetch-metadata` and turns on auto-merge for the `x-tech` group at any version and for third-party patch and minor updates, so they merge once the required checks pass. Third-party major updates are merged by hand. An app that publishes on push to `main` lets its scheduled rebuild publish merged bumps, since a merge made with the workflow's token starts no push workflow.
-* An app whose flake packages npm dependencies builds them with nixpkgs' `importNpmLock` (`npmDeps = importNpmLock { npmRoot = ../.; }` and `npmConfigHook = importNpmLock.npmConfigHook`), so there is no `npmDepsHash` to keep in step with `package-lock.json`.
+* Local runs cover only the files changed, plus one `npm run coverage` before a pull request to commit a raised floor. CI runs the whole suite. <Rule id="ci/local-runs" />
+* CI is one GitHub Actions workflow, `.github/workflows/ci.yml`, on push to `main`, on pull requests and on `workflow_dispatch`: Node 24, `npm ci`, `npm run build`, `npm run coverage`, a check that the run changed no file, so a raised floor is committed, `npm run lint`. An app's `ci` job runs these as X-App's `app-ci` action, and its `nix` job X-App's `app-nix` action, which runs `nix build ./nix#default` and the app's other packages, since that package is what gets deployed. Being actions, not reusable workflows, they keep the job names `ci` and `nix` the ruleset requires. X-App's own CI runs the same steps. <Rule id="ci/workflow" />
+* A pull request fails when coverage drops below the floor, and when it raises coverage past the floor without committing the new one. <Rule id="ci/coverage-gate" />
+* `main` takes changes only through pull requests whose CI passes: a "Protect main" ruleset blocks deletion and force pushes, requires a pull request, and requires the CI job and the `nix` job without requiring the branch to be up to date, and sends pull requests through a merge queue that squashes them; the CI workflow also runs on `merge_group` so the queue gets its checks, and the repository allows auto-merge. <Rule id="ci/ruleset" />
+* Dependabot keeps the npm dependencies current: `.github/dependabot.yml` has a weekly `npm` entry with two groups, `x-tech` for `@x-tech-laboratories/*`, so the Halon peer of X-App moves with it, and `npm` for third-party patch and minor updates; a third-party major update comes in its own pull request. The entry exempts `@x-tech-laboratories/*` from Dependabot's cooldown (`cooldown: exclude: ["@x-tech-laboratories/*"]`), which would otherwise hold back every release for three days; revisit that once X-App stabilizes and releases slow down. X-App carries the same file. <Rule id="ci/dependabot" />
+* `.github/workflows/dependabot-auto-merge.yml` reads each Dependabot pull request with `dependabot/fetch-metadata` and turns on auto-merge for the `x-tech` group at any version and for third-party patch and minor updates, so they merge once the required checks pass. Third-party major updates are merged by hand. An app that publishes on push to `main` lets its scheduled rebuild publish merged bumps, since a merge made with the workflow's token starts no push workflow. <Rule id="ci/dependabot-auto-merge" />
+* An app whose flake packages npm dependencies builds them with nixpkgs' `importNpmLock` (`npmDeps = importNpmLock { npmRoot = ../.; }` and `npmConfigHook = importNpmLock.npmConfigHook`), so there is no `npmDepsHash` to keep in step with `package-lock.json`. <Rule id="ci/import-npm-lock" />
 
 The workflow:
 
@@ -206,13 +208,13 @@ An app without a desktop app leaves out the `linux` job, and one without a phone
 
 Dev dependencies every repo carries for this:
 
-* `vitest`, `@vitest/coverage-v8`, `oxlint` and `typescript`.
-* For repos with widgets, also `jsdom`, `@testing-library/react` and `@testing-library/dom`.
+* `vitest`, `@vitest/coverage-v8`, `oxlint` and `typescript`. <Rule id="stack/dev-dependencies" />
+* For repos with widgets, also `jsdom`, `@testing-library/react` and `@testing-library/dom`. <Rule id="stack/widget-test-dependencies" />
 
 Delivery:
 
-* Every push to `main` builds every target the app ships in CI, once its tests pass, and publishes them as the latest GitHub release: the Android package where the app has a phone app, and the AppImage and Flatpak bundle where it has a desktop app, beside the web build and server package that its `nix` job builds.
-* Each release is named `v<version>.<run>`, the package's version and the CI run's number, so Obtainium and other updaters see every push as newer, and the Android package's version name is the same.
-* X-App's actions do the work: `app-android` with `release: push` builds the Android package, signed with the organization's one release key, kept in the organization's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets every repository reads, which X-App's `x-app-android-key --org` made once, so a new app needs no key of its own; `app-linux` builds the AppImage and Flatpak bundle from `config/electron-builder.mjs` on X-App's `electron_builder_config` preset; and `app-release` publishes what they built, with release notes made from the Conventional Commit titles since the previous release (see [Planning and tracking](/standards/application/planning/#planning-and-tracking)). A push without the signing key fails rather than publish an unsigned package.
-* Releases are made by CI only, never from a developer's machine, so every release is built from a commit that passed its tests.
-* A library publishes its package from its version tag the same way.
+* Every push to `main` builds every target the app ships in CI, once its tests pass, and publishes them as the latest GitHub release: the Android package where the app has a phone app, and the AppImage and Flatpak bundle where it has a desktop app, beside the web build and server package that its `nix` job builds. <Rule id="delivery/release" />
+* Each release is named `v<version>.<run>`, the package's version and the CI run's number, so Obtainium and other updaters see every push as newer, and the Android package's version name is the same. <Rule id="delivery/release-name" />
+* X-App's actions do the work: `app-android` with `release: push` builds the Android package, signed with the organization's one release key, kept in the organization's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets every repository reads, which X-App's `x-app-android-key --org` made once, so a new app needs no key of its own; `app-linux` builds the AppImage and Flatpak bundle from `config/electron-builder.mjs` on X-App's `electron_builder_config` preset; and `app-release` publishes what they built, with release notes made from the Conventional Commit titles since the previous release (see [Planning and tracking](/standards/application/planning/#planning-and-tracking)). A push without the signing key fails rather than publish an unsigned package. <Rule id="delivery/x-app-actions" />
+* Releases are made by CI only, never from a developer's machine, so every release is built from a commit that passed its tests. <Rule id="delivery/ci-only" />
+* A library publishes its package from its version tag the same way. <Rule id="delivery/library-tags" />

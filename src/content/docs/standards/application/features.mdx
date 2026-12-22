@@ -4,6 +4,8 @@ sidebar:
   order: 5
 ---
 
+import { Rule } from '../../../../components/Rule.tsx';
+
 What a user finds in every app, the same way in each. Part of the [Application Standard](/standards/application/).
 
 ## Notifications
@@ -12,16 +14,16 @@ Every app tells its user what they need to know while it is not in front of them
 
 Where notifications come from:
 
-* The daemon or the server decides when to notify, never the page, so notifications arrive with every window closed.
-* On the desktop they are shown by the local daemon. Clicking one opens the app's link for the item, which opens the window on it.
-* On a phone, the page hands them to the operating system ahead of time through Capacitor's local notifications, wrapped in X-App, so they arrive while the app is closed.
-* A server sends them through X-App's channels: ntfy, a webhook, mail and Apprise. A channel's password or token is read from a file, never kept in the app's settings.
-* A notification about an item has a key, so a newer one about the same item replaces the old one instead of piling up.
+* The daemon or the server decides when to notify, never the page, so notifications arrive with every window closed. <Rule id="notifications/from-daemon" />
+* On the desktop they are shown by the local daemon. Clicking one opens the app's link for the item, which opens the window on it. <Rule id="notifications/desktop" />
+* On a phone, the page hands them to the operating system ahead of time through Capacitor's local notifications, wrapped in X-App, so they arrive while the app is closed. <Rule id="notifications/phone" />
+* A server sends them through X-App's channels: ntfy, a webhook, mail and Apprise. <Rule id="notifications/server-channels" /> A channel's password or token is read from a file, never kept in the app's settings. <Rule id="security/secrets-from-files" />
+* A notification about an item has a key, so a newer one about the same item replaces the old one instead of piling up. <Rule id="notifications/keyed" />
 
 In the page:
 
-* The settings page shows a section called "Notifications": each kind of notification the app sends, with an Off/On switch, and on a server the channels each kind goes to. Which kinds are on is a setting of each device; the server's channels are a setting of the server.
-* A toast answers what the user just did in the page and is not a notification. A notification is never only a toast.
+* The settings page shows a section called "Notifications": each kind of notification the app sends, with an Off/On switch, and on a server the channels each kind goes to. Which kinds are on is a setting of each device; the server's channels are a setting of the server. <Rule id="notifications/kinds" />
+* A toast answers what the user just did in the page and is not a notification. A notification is never only a toast. <Rule id="notifications/not-toasts" />
 
 An app with nothing to tell its user while it is closed writes so in its `README.md`.
 
@@ -29,23 +31,23 @@ An app with nothing to tell its user while it is closed writes so in its `README
 
 Every app offers these the same way, through X-App's building block for each. Until a block ships, its X-App issue tracks which apps have it.
 
-* A window lists every keyboard shortcut the app registers, opened from a menu and a key.
-* A read or write that fails shows an error with a retry and rolls back what the page showed early; nothing fails silently.
-* Deleting an item moves it to a Trash, where it can be restored alone or with the rest, until the Trash is emptied.
-* The app's `x-<app>://` links can act, such as adding an item, as well as open things; an action that writes asks first.
-* The desktop app offers launcher shortcuts for its main actions and can start hidden in the tray.
-* The app shows a count that matters to it, such as items due or unread, on its icon.
-* User and developer docs live in the app's repository, under `docs/`, and are shown on the X-Tech site under the app's entry in [Projects](/projects/), mounted into the site when it is built. The repository's own GitHub Pages site only redirects there. This puts the docs of all X-Tech apps on one site.
-* The developer docs include diagrams of the app's modules, tables and calls. They are generated from the source, so they do not go stale.
-* A dropdown with more than a handful of choices, such as a task's parent or a category, can be narrowed by typing.
-* All text the user sees can be translated, through X-App's message catalogue and language setting.
+* A window lists every keyboard shortcut the app registers, opened from a menu and a key. <Rule id="common/shortcuts-window" />
+* A read or write that fails shows an error with a retry and rolls back what the page showed early; nothing fails silently. <Rule id="common/errors-shown" />
+* Deleting an item moves it to a Trash, where it can be restored alone or with the rest, until the Trash is emptied. <Rule id="common/trash" />
+* The app's `x-<app>://` links can act, such as adding an item, as well as open things; an action that writes asks first. <Rule id="common/acting-links" />
+* The desktop app offers launcher shortcuts for its main actions and can start hidden in the tray. <Rule id="common/launcher-and-tray" />
+* The app shows a count that matters to it, such as items due or unread, on its icon. <Rule id="common/icon-count" />
+* User and developer docs live in the app's repository, under `docs/`, and are shown on the X-Tech site under the app's entry in [Projects](/projects/), mounted into the site when it is built. The repository's own GitHub Pages site only redirects there. This puts the docs of all X-Tech apps on one site. <Rule id="docs/pages" />
+* The developer docs include diagrams of the app's modules, tables and calls. They are generated from the source, so they do not go stale. <Rule id="docs/generated-diagrams" />
+* A dropdown with more than a handful of choices, such as a task's parent or a category, can be narrowed by typing. <Rule id="common/typeahead-dropdowns" />
+* All text the user sees can be translated, through X-App's message catalogue and language setting. <Rule id="i18n/text" />
 
 ## Styling and branding
 
-* How widgets look and behave is set by X-App's [UI design](https://github.com/x-tech-laboratories/X-App/blob/main/docs/ui-design.md), carried by its widgets, and their visual style by the [Design Guidelines](/standards/design#interface-style). An app gets both by using the widgets and does not restyle or redraw one.
-* Pages draw their look from Halon's tokens (`halon-tokens.css`) for colours, spacing and type, and from X-App's widget styles. An app's own `app.css` holds layout only and uses the tokens, never raw colours.
-* Light and dark themes come from the tokens and X-App's theme choice. An app does not ship its own theme switch.
-* Colours are the [Design Guidelines](/standards/design) scheme: Baby Blue `#0088ff` and white. The font is Noto Sans for all text, headings included, through Halon's tokens and bundled with the app; Rajdhani appears only in the logo.
-* Names follow the [Design Guidelines](/standards/design) naming scheme: `X-` and a hyphen, then a descriptive word (X-Backups, X-Nix). Where a hyphen is not allowed (package names, identifiers), the name is camel case (`XBackups`) or lower case with the hyphen kept (`x-backups`), as the platform allows.
-* Logos come from the `logo` folder in the [branding folder](https://github.com/x-tech-laboratories/.github/tree/main/branding) of the organisation's `.github` repository.
-* Every app has its own icon in the X-Tech style, as the [Design Guidelines](/standards/design#app-icons) set out: a glyph cut out of the X-Tech hexagon, drawn once as `resources/icon.svg`, with the desktop, Android and web icons generated from it.
+* How widgets look and behave is set by X-App's [UI design](https://github.com/x-tech-laboratories/X-App/blob/main/docs/ui-design.md), carried by its widgets, and their visual style by the [Design Guidelines](/standards/design#interface-style). An app gets both by using the widgets and does not restyle or redraw one. <Rule id="style/x-app-widgets" />
+* Pages draw their look from Halon's tokens (`halon-tokens.css`) for colours, spacing and type, and from X-App's widget styles. An app's own `app.css` holds layout only and uses the tokens, never raw colours. <Rule id="style/tokens-only" />
+* Light and dark themes come from the tokens and X-App's theme choice. An app does not ship its own theme switch. <Rule id="style/no-theme-switch" />
+* Colours are the [Design Guidelines](/standards/design) scheme: Baby Blue `#0088ff` and white. The font is Noto Sans for all text, headings included, through Halon's tokens and bundled with the app; Rajdhani appears only in the logo. <Rule id="brand/colours-and-font" />
+* Names follow the [Design Guidelines](/standards/design) naming scheme: `X-` and a hyphen, then a descriptive word (X-Backups, X-Nix). Where a hyphen is not allowed (package names, identifiers), the name is camel case (`XBackups`) or lower case with the hyphen kept (`x-backups`), as the platform allows. <Rule id="brand/name" />
+* Logos come from the `logo` folder in the [branding folder](https://github.com/x-tech-laboratories/.github/tree/main/branding) of the organisation's `.github` repository. <Rule id="brand/logos" />
+* Every app has its own icon in the X-Tech style, as the [Design Guidelines](/standards/design#app-icons) set out: a glyph cut out of the X-Tech hexagon, drawn once as `resources/icon.svg`, with the desktop, Android and web icons generated from it. <Rule id="brand/icon" />
