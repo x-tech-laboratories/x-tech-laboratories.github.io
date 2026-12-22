@@ -12,6 +12,18 @@ What lives in X-App and Halon, what stays in an app, and how apps are extended. 
 
 Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes into X-App](#what-goes-into-x-app) says what counts as shared. The look lives in `@x-tech-laboratories/halon` (repo Halon) as tokens, and [Halon and themes](#halon-and-themes) says what that covers. An app imports both and does not write its own copy.
 
+Apps share this code when they are built, not when they run:
+
+* An app stands alone. It needs no other X-Tech program installed or running beside it: X-App and Halon are built into each app, and no app depends on another app, a shared runtime or a shared service. A platform may run several apps on shared parts, such as one web engine; that is the platform's work, and an app runs the same without it. <Rule id="shared/standalone" />
+
+  <details>
+  <summary>Why</summary>
+
+  * Installing one app must not pull in the rest of the suite.
+  * The cost is accepted: a device with several apps runs a daemon for each, and its devices are linked once per app.
+
+  </details>
+
 X-App is the base every app is built on. Besides the shared modules and widgets, it runs the app: the server, the desktop app's daemon and window, the phone host, and the page in its `Shell` with the Settings and History pages, sign-in, sync, backups, plugins and notifications. An app describes itself once and adds only its own features:
 
 * `define_app` names the app, its port, its features, its pages, its notifications and its plugins. A feature brings its tables, migrations, calls, their `api_spec`, setting defaults and histories; a page brings a sidebar entry, a view and settings sections. <Rule id="shared/define-app" />
