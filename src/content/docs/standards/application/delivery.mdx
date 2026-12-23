@@ -50,7 +50,7 @@ Script names, the same in every app:
 | `dev`         | `electron-vite dev -c config/electron.vite.config.ts` (desktop apps) |
 | `build`       | `tsc -b && vite build -c config/vite.config.ts`            |
 | `start`       | `NODE_ENV=production node src/server/main.ts`              |
-| `typecheck`   | `tsc -b --noEmit` or per target (optional)                 |
+| `typecheck`   | `tsc -b` (X-App's TypeScript preset sets `noEmit`)         |
 | `test`        | `vitest run --config config/vitest.config.ts`              |
 | `coverage`    | `vitest run --coverage --config config/vitest.config.ts`   |
 | `lint`        | `oxlint`                                                   |
