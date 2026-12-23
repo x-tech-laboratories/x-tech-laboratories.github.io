@@ -99,7 +99,7 @@ Every app reaches its users wherever they are, from one codebase:
 * [ ] `resources/icon.svg` is an X-Tech style icon, and the desktop, Android and web icons are generated from it.
 * [ ] Repo has `LICENSE` (GPL-3.0-or-later), `README.md`, `nix/flake.nix`, `nix/shell.nix`.
 * [ ] `package.json`: `"engines": { "node": ">=24" }`, `"license": "GPL-3.0-or-later"`, ESM.
-* [ ] Started from `x-app-new`, or laid out as it writes: `src/app.ts`, `src/features/`, `src/server|web|agent|shared`, plus `src/daemon|main|preload` for desktop, `tests/`, `docs/`, `nix/`.
+* [ ] Started from `x-app-new`, or laid out as it writes: `src/app.ts`, `src/server|web|agent|shared` with one folder per feature inside `src/shared` and `src/web`, plus `src/daemon|main|preload` for desktop, `tests/`, `docs/`, `nix/`.
 * [ ] The server, daemon, desktop, preload and page entry points are one-line calls into X-App, given the app's `define_app`; no copy of a base file.
 * [ ] The app ships on the web, the desktop and Android from one `src/web` tree, or its `README.md` names the limit that rules a target out.
 * [ ] All of the app's work runs in one daemon that runs on any host; every UI talks only to the daemon on its own machine, and work bound to another machine is asked for through signed request rows.
