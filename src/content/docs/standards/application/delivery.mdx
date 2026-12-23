@@ -15,11 +15,12 @@ Reference layout (as `x-app-new` writes it):
 ```
 src/
   app.ts     define_app: the app's name, port, features and pages
-  features/  one folder per feature: shared/ (tables, migrations, calls, api), web/ (pages, settings sections)
   server/    main.ts: run_server(app)
-  web/       index.html, main.tsx: render_app(app_pages), app.css
+  web/       index.html, main.tsx: render_app(app_pages), app.css, pages.tsx,
+             and one folder per feature for its pages and settings sections
   agent/     the agent that runs on managed hosts: main.ts
-  shared/    types and protocol used by more than one of the above
+  shared/    one folder per feature for its tables, migrations and calls,
+             and the types and protocol used by more than one of the above
 tests/       one *.test.ts per behaviour, mirroring src/
 docs/        written documentation
 .github/workflows/ci.yml                     a ci job running X-App's app-ci action, a nix job its app-nix action,
