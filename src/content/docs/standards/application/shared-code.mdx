@@ -14,7 +14,7 @@ Shared code lives in `@x-tech-laboratories/x-app` (repo X-App), and [What goes i
 
 Apps share this code when they are built, not when they run:
 
-* An app stands alone. It needs no other X-Tech program installed or running beside it: X-App and Halon are built into each app, and no app depends on another app, a shared runtime or a shared service. A platform may run several apps on shared parts, such as one web engine; that is the platform's work, and an app runs the same without it. <Rule id="shared/standalone" />
+* An app stands alone. It needs no other X-Tech program installed or running beside it: X-App and Halon are built into each app, and no app depends on another app, a shared runtime or a shared service. A platform may run several apps on shared parts, such as one web engine; that is the platform's work, and an app runs the same without it. The one exception is Android, where an app's daemon runs on the X-Tech Node runtime, a separate package installed once and used by every app; an app whose runtime is missing or too old shows Install or Update and nothing else. <Rule id="shared/standalone" />
 
   <details>
   <summary>Why</summary>
