@@ -47,3 +47,5 @@ does the same on every build and once a week.
 
 Code is licensed under the [MIT licence](LICENSE). Written content in `src/content/` is licensed
 under [CC BY-SA 4.0](LICENSE-docs).
+The "Get it on Obtainium" badge, `public/obtainium.png`, which the apps' READMEs and releases show, is
+[Obtainium's own](https://github.com/ImranR98/Obtainium/tree/main/assets/graphics), under GPL-3.0.
