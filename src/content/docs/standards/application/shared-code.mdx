@@ -43,7 +43,7 @@ X-App is the base every app is built on. Besides the shared modules and widgets,
 * An entity owns its table: where an app uses Drizzle, the table is generated from the entity, and `db:generate` producing no change shows the two match. An app does not write the same table by hand beside its entity. <Rule id="shared/entity-owns-table" />
 * An app changes the base through slots for the layout's parts and hooks on the server, the daemon and the desktop process. When it needs a hook that does not exist, X-App gains it; an app never keeps a copy of a base file. <Rule id="shared/slots-and-hooks" />
 * X-App carries the tool configs as presets an app extends, the Nix packages, module and shells, the command that makes and updates the Android project, and the actions for CI, the Android release and Dependabot's auto-merge. An app keeps no copy of any of them. <Rule id="shared/x-app-presets" />
-* A new app starts from `npx x-app-new X-Foo`, which writes that object and the few files beside it once. <Rule id="shared/x-app-new" />
+* A new app starts from `npx x-app-new X-Foo`, which writes that object and the few files beside it. X-App keeps some of those [up to date](/standards/application/delivery/#repository-layout-and-scripts); the rest are the app's from then on. <Rule id="shared/x-app-new" />
 
 Comes from X-App, and is never written again in an app:
 
@@ -132,8 +132,8 @@ Keeping up with X-App:
 
   </details>
 
-* Whoever works on an app, a person or an agent, runs `npx x-app-upgrade` first. When X-App has moved on, the update comes first, in a pull request of its own: move to the latest X-App, fix what Breaking lists, stop using what Deprecated lists, adopt what Added lists wherever the app could use it, and drop the app's own workarounds for what Fixed lists. <Rule id="upgrade/upgrade-first" />
-* The app's `AGENTS.md` says so, as `x-app-new` writes it. A weekly workflow running X-App's `app-upgrade-issue` action keeps one `Update to X-App <version>` issue open while the app is behind, and `app-ci` shows the same notes in each run's summary. <Rule id="upgrade/agents-and-workflow" />
+* Whoever works on an app, a person or an agent, runs `npx x-app-upgrade` first. When X-App has moved on, the update comes first, in a pull request of its own: move to the latest X-App, fix what Breaking lists, stop using what Deprecated lists, adopt what Added lists wherever the app could use it, and drop the app's own workarounds for what Fixed lists. In an app that is one object, the same pull request commits what `npx x-app files` writes. <Rule id="upgrade/upgrade-first" />
+* The app's `AGENTS.md` says so. A weekly workflow running X-App's `app-upgrade-issue` action keeps one `Update to X-App <version>` issue open while the app, or a file X-App writes for it, is behind, and `app-ci` shows the same notes in each run's summary. <Rule id="upgrade/agents-and-workflow" />
 
 ### Halon and themes
 
