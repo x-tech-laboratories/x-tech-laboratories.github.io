@@ -58,8 +58,8 @@ Versions floor:
 
 Rules per target:
 
-* The web, desktop and mobile apps share one `src/web` React tree, and each is a UI onto a daemon, as [Daemon and UI](/standards/application/building/#daemon-and-ui) sets out. The desktop app loads the tree in the renderer and reaches a daemon through a preload bridge and the main process. <Rule id="platforms/one-web-tree" />
-* A mobile app loads the built `src/web` page in Capacitor and reaches a daemon over its API. Phone features such as the camera or notifications come through Capacitor plugins, wrapped in X-App. <Rule id="platforms/mobile-capacitor" />
+* The web, desktop and mobile apps share one React page, and each is a UI onto a daemon, as [Daemon and UI](/standards/application/building/#daemon-and-ui) sets out. The desktop app loads the tree in the renderer and reaches a daemon through a preload bridge and the main process. <Rule id="platforms/one-web-tree" />
+* A mobile app loads the built page in Capacitor and reaches a daemon over its API. Phone features such as the camera or notifications come through Capacitor plugins, wrapped in X-App. <Rule id="platforms/mobile-capacitor" />
 * A Linux phone app is the desktop app's built main process, preload and page, run unchanged by [WPE-Node](https://github.com/WPE-Node/wpe-node) on WPE WebKit instead of Chromium, so it draws through the GPU on phones Chromium cannot use, such as the PinePhone's OpenGL ES 2.0 Mali-400, and plays media through GStreamer. The app's flake exports it as `packages.wpe-node`, built by X-App's `lib.wpe_node_package` on WPE-Node's `lib.wrap_app`, which bundles its preload at build time and builds its native modules for the Node it runs on. The same package runs on the Linux desktop in far less memory than Electron. Like the desktop app, it runs its own daemon, which keeps the app's copy and syncs it with the others. <Rule id="platforms/linux-phone" />
 * A page works at phone width, through X-App's page shell and the widgets' phone layouts. <Rule id="platforms/phone-width" />
 * Every app's sidebar ends in the same foot, drawn by X-App and pinned to the sidebar's bottom while the rows above it scroll: the sync button in an app that syncs, then the app's other rows, then the theme, then the signed-in user and Sign out, then Settings, last. None of these sits in the top bar, which holds only the brand and the app's tools. <Rule id="shell/sidebar-foot" />
@@ -89,7 +89,7 @@ Data and migrations (an app with a SQLite store):
 
 Every app reaches its users wherever they are, from one codebase:
 
-* Every app with a UI ships on the web, on the Linux desktop through Electron, on Linux phones such as the PinePhone through WPE-Node and on Android through Capacitor, all drawing the one `src/web` React tree. No target has a page or a feature of its own that the others could have. <Rule id="platforms/targets" />
+* Every app with a UI ships on the web, on the Linux desktop through Electron, on Linux phones such as the PinePhone through WPE-Node and on Android through Capacitor, all drawing the one page. No target has a page or a feature of its own that the others could have. <Rule id="platforms/targets" />
 * An app whose work belongs on one host, such as X-Backups or X-Nix, still ships desktop and Android apps, each keeping its own synced copy, so the page is never only in a browser tab. <Rule id="platforms/single-host-apps" />
 * A target the app leaves out is written down in its `README.md` with the hard limit that rules it out, such as a player that needs `mpv` on the machine it runs on. <Rule id="platforms/missing-target-written" />
 
@@ -99,11 +99,11 @@ Every app reaches its users wherever they are, from one codebase:
 * [ ] `resources/icon.svg` is an X-Tech style icon, and the desktop, Android and web icons are generated from it.
 * [ ] Repo has `LICENSE` (GPL-3.0-or-later), `README.md`, `nix/flake.nix`, `nix/shell.nix`.
 * [ ] `package.json`: `"engines": { "node": ">=24" }`, `"license": "GPL-3.0-or-later"`, ESM.
-* [ ] Started from `x-app-new`, or laid out as it writes: `src/app.ts`, `src/server|web|agent|shared` with one folder per feature inside `src/shared` and `src/web`, plus `src/daemon|main|preload` for desktop, `tests/`, `docs/`, `nix/`.
-* [ ] The server, daemon, desktop, preload and page entry points are one-line calls into X-App, given the app's `define_app`; no copy of a base file.
-* [ ] The app ships on the web, the desktop and Android from one `src/web` tree, or its `README.md` names the limit that rules a target out.
+* [ ] Started from `x-app-new`, or laid out as it writes: `src/app.ts`, `app.json`, `migrations/`, `tests/`, `docs/`, `nix/`.
+* [ ] The whole app is one `define_app` object, with each function under where it runs and what runs it; no entry point, build config or copy of a base file.
+* [ ] The app ships on the web, the desktop and Android from its one object, or its `README.md` names the limit that rules a target out.
 * [ ] All of the app's work runs in one daemon that runs on any host; every UI talks only to the daemon on its own machine, and work bound to another machine is asked for through signed request rows.
-* [ ] The root `tsconfig.json` references one `config/tsconfig.<target>.json` per target, each extending `config/tsconfig.base.json` and X-App's preset; the Vite and Vitest configs sit in `config/` too.
+* [ ] `tsconfig.json` extends X-App's `config/tsconfig/app.json`, and `config/` holds only the Vitest config.
 * [ ] Scripts `dev:server`, `dev:web`, `build`, `start`, `test`, `coverage`, `lint` exist and use the standard commands.
 * [ ] `config.example.json` runs the app as it stands.
 * [ ] Depends on `@x-tech-laboratories/x-app` and `@x-tech-laboratories/halon`; no re-implemented sign-in, agent, formatting, widget or theme code.

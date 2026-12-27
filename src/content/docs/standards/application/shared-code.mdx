@@ -26,14 +26,24 @@ Apps share this code when they are built, not when they run:
 
 X-App is the base every app is built on. Besides the shared modules and widgets, it runs the app: the server, the desktop app's daemon and window, the phone host, and the page in its `Shell` with the Settings and History pages, sign-in, sync, backups, plugins and notifications. An app describes itself once and adds only its own features:
 
-* `define_app` names the app, its port, its features, its pages, its notifications and its plugins. A feature brings its tables, migrations, calls, their `api_spec`, setting defaults and histories; a page brings a sidebar entry, a view and settings sections. <Rule id="shared/define-app" />
+* An app is one object, the `define_app` call in `src/app.ts`: its names and ports, its records, commands, pages and widgets, and its own functions. X-App's [guide](https://github.com/x-tech-laboratories/X-App/blob/main/docs/guides/manifest.md) says what goes in it. <Rule id="shared/define-app" />
+* A function sits in that object under where it runs (`daemon`, `server`, `web`, `desktop`) and what runs it (a schedule, an event, a service's start, a key). An app starts no background job any other way. <Rule id="shared/functions-by-host" />
+* A whole app can be one file. A part moves to a file of its own only because that reads better; no file is needed for the app to run, and no file's name or place means anything to X-App but `src/app.ts` or `src/app.tsx`. <Rule id="shared/one-object" />
+
+  <details>
+  <summary>Why</summary>
+
+  * Each app held some twenty files that only called X-App with its own name and port, and the same names were written in up to seven of them.
+  * One object says everything about an app in one place, for a person, for an agent and for a later visual builder.
+
+  </details>
 * A page that shows charts declares a `dashboard`: the data sets it offers, any cards it draws itself and the dashboard it starts with. The base app draws its dashboards on the page, each person adds, arranges and removes them from the page's own menu, and they are kept per page with that person's account. An app draws no fixed charts of its own beside them. <Rule id="shared/dashboards" />
-* An app's entry points, for the server, the daemon, the desktop app, its preload and the page, are one line each: a call into X-App with the app's `define_app`. <Rule id="shared/entry-points" />
-* An app declares its UI as data and builds none of it in JSX: it describes its entities, forms, record tables and settings, and X-App draws them. An app's own JSX is limited to its entry point, what belongs to its own subject (such as a player's controls), and generic UI that no spec covers yet; only the last is a gap X-App closes. The plan is in X-App's [low-code](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code.md). <Rule id="shared/declared-ui" />
+* An app has no entry points and no build configs. X-App writes those for the server, the daemon, the desktop app, its preload, the page and Android from the object, at each build. An app not yet moved onto one object keeps each entry point as one line, a call into X-App. <Rule id="shared/entry-points" />
+* An app declares its UI as data and builds none of it in JSX: it describes its entities, forms, record tables and settings, and X-App draws them. An app's own JSX is limited to what belongs to its own subject (such as a player's controls), and generic UI that no spec covers yet; only the last is a gap X-App closes. The plan is in X-App's [low-code](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code.md). <Rule id="shared/declared-ui" />
 * An entity owns its table: where an app uses Drizzle, the table is generated from the entity, and `db:generate` producing no change shows the two match. An app does not write the same table by hand beside its entity. <Rule id="shared/entity-owns-table" />
 * An app changes the base through slots for the layout's parts and hooks on the server, the daemon and the desktop process. When it needs a hook that does not exist, X-App gains it; an app never keeps a copy of a base file. <Rule id="shared/slots-and-hooks" />
 * X-App carries the tool configs as presets an app extends, the Nix packages, module and shells, the command that makes and updates the Android project, and the actions for CI, the Android release and Dependabot's auto-merge. An app keeps no copy of any of them. <Rule id="shared/x-app-presets" />
-* A new app starts from `npx x-app-new X-Foo`, which writes these few files once. <Rule id="shared/x-app-new" />
+* A new app starts from `npx x-app-new X-Foo`, which writes that object and the few files beside it once. <Rule id="shared/x-app-new" />
 
 Comes from X-App, and is never written again in an app:
 

@@ -14,7 +14,7 @@ Every app is one daemon that holds all of its work, with the web, desktop and An
 
 The daemon:
 
-* The daemon is one plain Node program in `src/server`, with no Electron in it. It owns everything that can run without a screen: the store and its migrations, accounts, the API and MCP, sync, backups, history, plugins, notifications, and scheduled and background work. <Rule id="daemon/plain-node" />
+* The daemon is one plain Node program, with no Electron in it. It owns everything that can run without a screen: the store and its migrations, accounts, the API and MCP, sync, backups, history, plugins, notifications, and scheduled and background work. <Rule id="daemon/plain-node" />
 * A feature goes in the daemon unless it cannot run there. Work that runs on a timer, such as a reminder, never lives in a UI. <Rule id="daemon/features-in-daemon" />
 * It serves the web page, the app's calls and their change events, `/api/openapi.json` and `/api/mcp`. One set of handlers answers every UI, wherever it runs. <Rule id="daemon/serves-all" />
 * On a server it runs headless, from the app's NixOS module or `npm start`, serving its web UI to other devices over https behind its owner's password, its own or a reverse proxy's on the same machine. For sync it is one more device of its owner's, always on, linked with Link a device like any other; it is not a hub. <Rule id="daemon/headless-server" />
@@ -23,7 +23,7 @@ The daemon:
 The UIs:
 
 * The web page is served by the daemon and talks to that daemon. <Rule id="ui/web-page" />
-* The desktop app is Electron's main process in `src/main`, its preload in `src/preload`, and the page in `src/web`. The main process keeps only what needs Electron or the screen: windows, the tray icon and menus, file dialogs, opening folders and links, the page's theme, the system's idle time, the app's links handed over from a second launch, and showing the daemon's notifications. <Rule id="ui/desktop-main-process" />
+* The desktop app is Electron's main process, its preload and the page, each written by X-App. The main process keeps only what needs Electron or the screen: windows, the tray icon and menus, file dialogs, opening folders and links, the page's theme, the system's idle time, the app's links handed over from a second launch, and showing the daemon's notifications. <Rule id="ui/desktop-main-process" />
 * The desktop app's main process forwards the preload bridge's calls to its local daemon over the socket, and passes the daemon's events on to every window. There is no list of daemons to choose from and no remote daemon to switch to. An app either runs on the device with its own daemon, or is used as the server's page in a browser. <Rule id="ui/local-daemon-only" />
 * An Android app keeps its own copy on the phone and syncs it with the app's other copies. An app that has opted in runs its own daemon there, on the X-Tech Node runtime. Until it has, the page does the daemon's work while it is open and hands the operating system ahead of time whatever must happen while it is closed, such as notifications through Capacitor's local notifications. <Rule id="ui/android-copy" />
 * An app whose phone must stay reachable while the app is closed, such as X-Control, where the phone is itself a device the computers talk to, runs its phone-side work in an Android foreground service that X-App provides, with a notification that says so. The page drives that service as it would a daemon, and it needs no other device to work. <Rule id="ui/android-service" />
