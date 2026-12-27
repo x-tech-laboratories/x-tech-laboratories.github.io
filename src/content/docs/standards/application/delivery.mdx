@@ -14,63 +14,65 @@ Reference layout (as `x-app-new` writes it):
 
 ```
 src/
-  app.ts     define_app: the app's name, port, features and pages
-  server/    main.ts: run_server(app)
-  web/       index.html, main.tsx: render_app(app_pages), app.css, pages.tsx,
-             and one folder per feature for its pages and settings sections
-  agent/     the agent that runs on managed hosts: main.ts
-  shared/    one folder per feature for its tables, migrations and calls,
-             and the types and protocol used by more than one of the above
-tests/       one *.test.ts per behaviour, mirroring src/
+  app.ts     the whole app, one define_app object; app.tsx for one that writes its views in it.
+             Parts moved out for the reader sit beside it, in folders named for what they are about
+app.json     the app's names and ports for Nix, written by `x-app facts`
+migrations/  what drizzle-kit wrote for each change to the records
+tests/       conformance.test.ts, and one *.test.ts per behaviour of the app's own functions
 docs/        written documentation
+resources/   icon.svg
 .github/workflows/ci.yml                     a ci job running X-App's app-ci action, a nix job its app-nix action,
                                              an android job its app-android action
 .github/workflows/dependabot-auto-merge.yml  runs X-App's app-dependabot-auto-merge action
 .github/dependabot.yml
 .oxlintrc.json  (optional)
-config/      vite.config.ts, vitest.config.ts, tsconfig.base.json and tsconfig.<target>.json, each from X-App's presets
-nix/         app.nix, flake.nix calling X-App's lib with it, flake.lock, shell.nix, agent-module.nix only for an agent
+config/      vitest.config.ts, with the app's coverage floor
+nix/         flake.nix calling X-App's lib, flake.lock, shell.nix, agent-module.nix only for an agent
 config.example.json
 package.json
 tsconfig.json
 ```
 
-* A desktop app adds `src/daemon`, `src/main` and `src/preload`, each a call into X-App, and builds with `config/electron.vite.config.ts`. A mobile app adds `config/vite.android.config.ts` and `capacitor.config.json` at the root; its `build:android` script runs X-App's `x-app-android`, which makes the Capacitor project in `android/` from Capacitor's template, applies X-App's release settings and icons and syncs the page into it, so `android/` is generated on each build and kept out of git. A target the app does not have gets no folder. <Rule id="layout/files" />
-* `config/` holds every tool's config, and the npm scripts pass each with `-c` or `--config`. Only what the tools read from the root alone stays there: `package.json`, `tsconfig.json` and `capacitor.config.json`. <Rule id="layout/config-folder" />
-* `tsconfig.json` at the root holds `references` only, since editors and `tsc -b` look for it there. The base and each target's `tsconfig.<target>.json` sit in `config/`, with their `include` paths starting `../`: `server` and `agent` use the Node types; `web` uses `jsx: react-jsx`, the `DOM` lib and `vite/client`. <Rule id="layout/root-tsconfig" />
+* The files above are all an app has. Its entry points, Vite, Electron and Capacitor configs are written by X-App into `out/` at each build, and `android/` and `capacitor.config.json` are generated too; none of them is kept in git. A target the app does not have is left out of `package.json`'s scripts. <Rule id="layout/files" />
+* An app not yet moved onto one object keeps the earlier layout until it moves: `src/server`, `src/daemon`, `src/main`, `src/preload`, `src/web` and `src/shared`, with a config per tool in `config/`, `nix/app.nix` and `capacitor.config.json`. <Rule id="layout/earlier" />
+* `app.json` is never edited by hand; a build refuses one that does not say what the object does. <Rule id="layout/app-json" />
+* `config/` holds what tool configs an app still has, and the npm scripts pass each with `-c` or `--config`. Only what the tools read from the root alone stays there: `package.json` and `tsconfig.json`. <Rule id="layout/config-folder" />
+* `tsconfig.json` extends X-App's `config/tsconfig/app.json` and holds nothing else. In the earlier layout it holds `references` only, to a `config/tsconfig.<target>.json` each. <Rule id="layout/root-tsconfig" />
 * `config.example.json` is the complete, working default config. `dev:server` runs against it. <Rule id="layout/example-config" />
-* `nix/` holds everything Nix: `app.nix` describing the app, `flake.nix` building its packages, NixOS module and shells with X-App's lib, its `flake.lock`, and `shell.nix`. The flake exposes the package, the modules and a dev shell, and is reached with `?dir=nix` (`github:x-tech-laboratories/X-Foo?dir=nix`, `nix build ./nix#default`, `nix develop ./nix`). `nix-shell nix/shell.nix` gives the same shell without flakes. <Rule id="layout/nix-folder" />
+* `nix/` holds everything Nix: `flake.nix` giving the app's packages, NixOS module and shells with X-App's `app_flake`, its `flake.lock`, and `shell.nix`. The flake exposes the package, the modules and a dev shell, and is reached with `?dir=nix` (`github:x-tech-laboratories/X-Foo?dir=nix`, `nix build ./nix#default`, `nix develop ./nix`). `nix-shell nix/shell.nix` gives the same shell without flakes. <Rule id="layout/nix-folder" />
 * `docs/` holds anything longer than the README. <Rule id="layout/docs-folder" />
 
 Script names, the same in every app:
 
 | Script        | Does                                                       |
 | ------------- | ---------------------------------------------------------- |
-| `dev:server`  | `node --watch src/server/main.ts` against the example config |
-| `dev:web`     | `vite -c config/vite.config.ts`                            |
-| `dev`         | `electron-vite dev -c config/electron.vite.config.ts` (desktop apps) |
-| `build`       | `tsc -b && vite build -c config/vite.config.ts`            |
-| `start`       | `NODE_ENV=production node src/server/main.ts`              |
-| `typecheck`   | `tsc -b` (X-App's TypeScript preset sets `noEmit`)         |
+| `dev:server`  | `x-app dev server`, against the example config             |
+| `dev:web`     | `x-app dev web`                                            |
+| `dev`         | `x-app dev` (desktop apps)                                 |
+| `build`       | `tsc && x-app build`                                       |
+| `build:desktop`, `build:android` | `tsc && x-app build desktop`, `tsc && x-app build android` |
+| `start`       | `NODE_ENV=production node out/server/server.js`            |
+| `typecheck`   | `tsc` (X-App's TypeScript preset sets `noEmit`)            |
 | `test`        | `vitest run --config config/vitest.config.ts`              |
 | `coverage`    | `vitest run --coverage --config config/vitest.config.ts`   |
 | `lint`        | `oxlint`                                                   |
-| `db:generate` | `drizzle-kit generate` for every feature, then `x-app-bundle-migrations` (apps with a Drizzle store) |
+| `facts`       | `x-app facts`                                              |
+| `db:generate` | `x-app db`                                                 |
 
 An app adds its own commands (`hash-password`, `seed`) beside these and does not rename them.
 
 ## Code conventions
 
 * TypeScript strict, ESM only. `package.json` has no `"type": "commonjs"`. <Rule id="code/esm-only" />
-* The shared base is X-App's `config/tsconfig/base.json`, which an app's `config/tsconfig.base.json` extends: `strict`, `allowImportingTsExtensions`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `moduleDetection: force`, and the unused-code and fallthrough checks. An app's configs set the same flags. <Rule id="code/strict-flags" />
-* Relative imports end in `.ts` or `.tsx`. Node runs the server's `.ts` files directly; the build rewrites the extensions for packages. <Rule id="code/relative-import-extension" />
+* The shared base is X-App's `config/tsconfig/base.json`, which every app's configs extend: `strict`, `allowImportingTsExtensions`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `moduleDetection: force`, and the unused-code and fallthrough checks. An app's configs set the same flags. <Rule id="code/strict-flags" />
+* Relative imports end in `.ts` or `.tsx`. The build rewrites the extensions for packages. <Rule id="code/relative-import-extension" />
 * `erasableSyntaxOnly` rules out `enum`, `namespace` and constructor parameter properties. Use unions, objects and plain fields. <Rule id="code/no-enum-namespace" />
 * Type-only imports use `import type`. <Rule id="code/import-type" />
 * Names are snake_case: functions, variables, files. Types and React components are PascalCase. <Rule id="code/snake-case" />
 * Comments are one plain line. A comment says what the code does not. <Rule id="code/one-line-comments" />
 * Widgets are named exports. There are no default exports of widgets or components. <Rule id="code/no-default-export-widget" />
 * No class hierarchies for UI. Components are functions; shared state is a hook or a small module. <Rule id="code/no-ui-classes" />
-* Tests live in `tests/` and are named for the behaviour they cover: `tests/scheduler.test.ts` for `src/server/scheduler.ts`. A change to behaviour changes a test in the same commit. <Rule id="tests/follow-behaviour" />
+* Tests live in `tests/` and are named for the behaviour they cover: `tests/scheduler.test.ts` for the scheduler. A change to behaviour changes a test in the same commit. <Rule id="tests/follow-behaviour" />
 * Secrets never sit in the repo, in config examples or in logs. A config names a file that holds the secret. <Rule id="code/no-secrets" />
 * Licence: GPL-3.0-or-later in `package.json` and in `LICENSE`. <Rule id="code/licence" />
   <details>
