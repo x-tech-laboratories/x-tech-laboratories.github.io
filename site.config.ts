@@ -127,10 +127,7 @@ export default define_site({
 			source: { repo: 'x-tech-laboratories/X-Pad', path: 'docs', ref: 'main' },
 			edit_link: 'https://github.com/x-tech-laboratories/X-Pad/edit/main/docs/',
 			collapsed: true,
-			sidebar: [
-				{ slug: 'user' },
-				{ slug: 'developer' },
-			],
+			sidebar: [{ slug: 'user' }, { slug: 'developer' }],
 		},
 		{
 			at: 'projects/x-tasks',
