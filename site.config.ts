@@ -62,6 +62,7 @@ export default define_site({
 				{ mount: 'projects/x-backups' },
 				{ mount: 'projects/x-fitness' },
 				{ mount: 'projects/x-nix' },
+				{ mount: 'projects/x-pad' },
 				{ mount: 'projects/x-tasks' },
 			],
 		},
@@ -118,6 +119,17 @@ export default define_site({
 				{ label: 'User guide', autogenerate: { directory: 'user' } },
 				{ label: 'Developer guide', autogenerate: { directory: 'developer' } },
 				{ slug: 'decisions' },
+			],
+		},
+		{
+			at: 'projects/x-pad',
+			label: 'X-Pad',
+			source: { repo: 'x-tech-laboratories/X-Pad', path: 'docs', ref: 'main' },
+			edit_link: 'https://github.com/x-tech-laboratories/X-Pad/edit/main/docs/',
+			collapsed: true,
+			sidebar: [
+				{ slug: 'user' },
+				{ slug: 'developer' },
 			],
 		},
 		{
