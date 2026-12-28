@@ -105,10 +105,18 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 
 ## Security
 
-* Every repository has GitHub's code scanning (CodeQL's default setup), secret scanning with push protection, Dependabot alerts and Dependabot security updates turned on. They cost nothing on public repositories. <Rule id="security/code-scanning" />
+* Every repository has secret scanning with push protection, Dependabot alerts and Dependabot security updates turned on. They cost nothing on public repositories. Code scanning with CodeQL [runs once a week](https://github.com/x-tech-laboratories/X-App/blob/main/docs/guides/checks-and-releases.md#what-runs-when) and by hand, never on a pull request: `.github/workflows/code-analysis.yml` runs X-App's shared workflow of that name, the alerts go to code scanning, and one issue lists what is open. GitHub's default setup for CodeQL stays off, and no ruleset requires code scanning results. <Rule id="security/code-scanning" />
+
+  <details>
+  <summary>Why</summary>
+
+  * Scanning every pull request started hundreds of jobs.
+
+  </details>
+
 * A pull request may not bring in a known vulnerability: X-App's change checks, run by `app-ci`, fail one that adds an npm advisory its base lacked, at any severity, and fail while a production dependency carries a high or critical advisory, however old. Dev-only and moderate advisories are listed in the run's summary and fixed as Dependabot's security updates arrive. <Rule id="security/dependency-advisories" />
 * An advisory is resolved by an update, an `overrides` entry in `package.json` that moves the package to a fixed version, or replacing the package. One with no fix yet is an issue labelled `security`. <Rule id="security/advisory-follow-up" />
-* The app's own code is checked too: code scanning on every pull request, the `secrets` change check on every added line, security lint rules in X-App's lint preset, and the conformance tests that keep keys and passwords out of exports and API answers and refuse tokens on calls marked `page_only`. <Rule id="security/own-code-checked" />
+* The app's own code is checked too: code scanning once a week, the `secrets` change check on every added line, security lint rules in X-App's lint preset, and the conformance tests that keep keys and passwords out of exports and API answers and refuse tokens on calls marked `page_only`. <Rule id="security/own-code-checked" />
 
 ## Testing, CI and delivery
 
