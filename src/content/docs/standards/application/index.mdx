@@ -121,7 +121,7 @@ Every app reaches its users wherever they are, from one codebase:
 * [ ] Items users edit keep a history through X-App's history, shown on the History page.
 * [ ] Every catalogue exports and imports as JSON and CSV, and all settings as one JSON file.
 * [ ] Nothing is locked in: the app runs with no other X-app, X-DE or NixOS, uses no other app's code, and keeps its data in one SQLite or JSON file with a published schema.
-* [ ] The app runs the X-App plugin host, with its built-in plugins as packages of their own, its plugin kinds declared, and shows X-App's Plugins page, with the trust note in the README.
+* [ ] The app runs the X-App plugin host, with its built-in plugins as packages of their own, its plugin kinds declared, and shows X-App's Plugins section in Settings, with the trust note in the README.
 * [ ] The daemon or server notifies the user through X-App's notification modules, with a Notifications section in settings.
 * [ ] Tests exist for the behaviour that is written, and `oxlint` is clean.
 * [ ] A CI workflow exists (`.github/workflows/ci.yml`, its `ci` and `nix` jobs running X-App's `app-ci` and `app-nix` actions) and checks coverage against the `coverage_floor` in `package.json`, which only rises, builds every target on each push to `main` that changes what the app ships and publishes them as that push's release, with the Android package and the AppImage and Flatpak bundle where the app has them, and a flake that packages npm dependencies reads them with `importNpmLock` and is built by a `nix` job.
