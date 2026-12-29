@@ -42,7 +42,7 @@ Every app offers these the same way, through X-App's building block for each. Un
 * The app's `README.md` and its docs show the app in use: at least one screenshot of its UI in each, filled with sample data from the app's `seed` script and never with a person's own data. The pictures are kept in `docs/public/assets/screenshots/`, each shown with words saying what is on it, and are taken again when the UI they show changes. <Rule id="docs/screenshots" />
 * The developer docs include diagrams of the app's modules, tables and calls. They are generated from the source, so they do not go stale. <Rule id="docs/generated-diagrams" />
 * A dropdown with more than a handful of choices, such as a task's parent or a category, can be narrowed by typing. <Rule id="common/typeahead-dropdowns" />
-* All text the user sees can be translated, through X-App's message catalogue and language setting. <Rule id="i18n/text" />
+* An app ships in English and owes no translations, but it is ready to take the ones its community contributes: all text the user sees goes through X-App's message catalogue, never a mechanism of the app's own, so a contributed language is one more file and no code change. Where the catalogue does not reach yet, the gap is X-App's and not the app's. <Rule id="i18n/text" />
 
 ## Styling and branding
 
