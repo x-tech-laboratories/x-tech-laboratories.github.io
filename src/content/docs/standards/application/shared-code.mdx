@@ -42,7 +42,7 @@ X-App is the base every app is built on. Besides the shared modules and widgets,
 * An app declares its UI as data and builds none of it in JSX: it describes its entities, forms, record tables and settings, and X-App draws them. An app's own JSX is limited to what belongs to its own subject (such as a player's controls), and generic UI that no spec covers yet; only the last is a gap X-App closes. The plan is in X-App's [low-code](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code.md). <Rule id="shared/declared-ui" />
 * An entity owns its table: where an app uses Drizzle, the table is generated from the entity, and `db:generate` producing no change shows the two match. An app does not write the same table by hand beside its entity. <Rule id="shared/entity-owns-table" />
 * An app changes the base through slots for the layout's parts and hooks on the server, the daemon and the desktop process. When it needs a hook that does not exist, X-App gains it; an app never keeps a copy of a base file. <Rule id="shared/slots-and-hooks" />
-* X-App carries the tool configs as presets an app extends, the Nix packages, module and shells, the command that makes and updates the Android project, and the actions for CI, the Android release and Dependabot's auto-merge. An app keeps no copy of any of them. <Rule id="shared/x-app-presets" />
+* X-App carries the tool configs as presets an app extends, the Nix packages, module and shells, the command that makes and updates the Android project, and the actions for CI and the Android release. An app keeps no copy of any of them. <Rule id="shared/x-app-presets" />
 * A new app starts from `npx x-app-new X-Foo`, which writes that object and the few files beside it. X-App keeps some of those [up to date](/standards/application/delivery/#repository-layout-and-scripts); the rest are the app's from then on. <Rule id="shared/x-app-new" />
 
 Comes from X-App, and is never written again in an app:
@@ -66,9 +66,10 @@ Comes from Halon:
 Code belongs in X-App unless it will always be tied to one app's subject. That is judged piece by piece: the question is whether another app could ever use it, not how many use it today.
 
 * Generic pieces always live in X-App: what apps declare (fields, forms, tables, views, settings) and the plumbing under them. When one exists, the other apps move onto it where that is possible and useful. <Rule id="shared/generic-in-x-app" />
+* Before a piece is written, in X-App or in an app, a maintained third-party library or tool that does the job is looked for and used. Where one falls short of what the existing code does, only the code needed to reach parity is added on top of it. A piece is written from scratch only when nothing fits. <Rule id="shared/library-first" />
 * A piece that only its own app could ever want stays in that app, and plugs into X-App through the same slots, hooks and plugin kinds a shared piece uses. <Rule id="shared/app-own-pieces" />
 * A piece in X-App with one user names, in its X-App README row, which app is expected to use it next, or says why another could. One that can name neither is the app's own and moves back when the app is next touched. <Rule id="shared/one-user-pieces" />
-* Two apps holding their own copy of the same piece is a defect: whoever finds it moves it into X-App, or opens an issue in X-App for it. <Rule id="shared/no-own-copies" />
+* Two apps holding their own copy of the same piece is a defect: whoever finds it moves it into X-App. <Rule id="shared/no-own-copies" />
 * When a piece moves is set by [Focus](/standards/application/planning/#focus): X-App changes only when something in focus, or a real hardware blocker, needs it. <Rule id="shared/moves-by-focus" />
 <details>
 <summary>Why</summary>
@@ -124,16 +125,9 @@ Versioning:
 
 Keeping up with X-App:
 
-* An app runs on the latest X-App. Each X-App version is a GitHub release `v<version>` whose notes group the changes under Breaking, Deprecated, Added, Fixed and Changed; a change that deprecates something says `Deprecated: <what>, use <instead>` in its commit body. <Rule id="upgrade/latest-x-app" />
-  <details>
-  <summary>Why</summary>
-
-  * The updates are automatic, and they test every X-App release against every app the same day.
-
-  </details>
-
-* Whoever works on an app, a person or an agent, runs `npx x-app-upgrade` first. When X-App has moved on, the update comes first, in a pull request of its own: move to the latest X-App, fix what Breaking lists, stop using what Deprecated lists, adopt what Added lists wherever the app could use it, and drop the app's own workarounds for what Fixed lists. In an app that is one object, the same pull request commits what `npx x-app files` writes. <Rule id="upgrade/upgrade-first" />
-* The app's `AGENTS.md` says so. A weekly workflow running X-App's `app-upgrade-issue` action keeps one `Update to X-App <version>` issue open while the app, or a file X-App writes for it, is behind, and `app-ci` shows the same notes in each run's summary. <Rule id="upgrade/agents-and-workflow" />
+* Each X-App version is a GitHub release `v<version>` whose notes group the changes under Breaking, Deprecated, Added, Fixed and Changed; a change that deprecates something says `Deprecated: <what>, use <instead>` in its commit body. <Rule id="upgrade/latest-x-app" />
+* An app moves to a newer X-App when it needs something from it, with `npx x-app-upgrade`, as a plain commit on `main`: fix what Breaking lists, stop using what Deprecated lists, and drop the app's own workarounds for what Fixed lists. In an app that is one object, the same commit holds what `npx x-app files` writes. <Rule id="upgrade/upgrade-first" />
+* The app's `AGENTS.md` says so. There is no scheduled upgrade workflow and no standing upgrade issue. <Rule id="upgrade/agents-and-workflow" />
 
 ### Halon and themes
 
