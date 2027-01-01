@@ -1,0 +1,31 @@
+---
+title: Minimalism
+sidebar:
+  order: 0
+---
+
+X-Tech apps exist so one person can do what they need on their own computer. Everything here is judged against
+that. The goal is always less: less code, less infrastructure, less process. This page comes before every other
+standard, and where another page asks for more than this one allows, this one wins.
+
+1. **The smallest thing that does the job.** Build what the task asks for and stop. No options, layers or
+   abstractions for a need nobody has yet.
+2. **Remove before you add.** Before writing anything, look for what can be deleted, merged or reused. A change
+   that removes more than it adds is the best kind.
+3. **Take a library before writing your own.** Where a maintained third-party library or tool does what our own
+   code does, use it and delete ours. One that falls a little short is still the better start: add only the code
+   needed to reach what we had, and write nothing from scratch that already exists.
+4. **Shared code lives once.** What two apps need goes into X-App or Halon, and the copies are deleted. An app
+   holds only what is its own.
+5. **Infrastructure has to earn its place.** A workflow, bot, check, script or config file stays only if something
+   breaks without it. If nobody can name what breaks, delete it.
+6. **One check, after landing.** Work lands on `main` directly. CI runs once on `main`: build, tests, lint. A
+   failure is fixed in the next change and blocks nothing.
+7. **No gates and no ceremony.** No pull requests, merge queue, coverage floor, required reviews or automatic
+   dependency updates. Dependencies are updated when a feature needs it or a security advisory applies.
+8. **Tests cover behaviour that matters.** A test exists because its failure would mean a broken app. No tests of
+   tests, and no tests written to reach a number.
+9. **Docs are short and current.** One page per topic. A page that describes something removed is removed with it.
+10. **Issues are for real bugs and wanted features.** Not for ideas, side-finds or notes to self.
+11. **Leave it smaller.** Every session ends with the repository the same size or smaller in files, workflows and
+    dependencies, unless the task was a new feature.
