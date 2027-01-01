@@ -21,8 +21,9 @@ migrations/  what drizzle-kit wrote for each change to the records
 tests/       one *.test.ts per behaviour of the app's own functions
 docs/        written documentation
 resources/   icon.svg
-.github/workflows/ci.yml  the only workflow: a ci job running X-App's app-ci action, a nix job its app-nix action,
+.github/workflows/ci.yml  a ci job running X-App's app-ci action, a nix job its app-nix action,
                           an android job its app-android action
+.github/workflows/        also nix-cache.yml and nix-lock-update.yml, which the Nix packages need
 .gitignore
 .oxlintrc.json  extends X-App's lint preset
 config/      (optional) conformance-baseline.json, while the app has findings to carry
@@ -34,7 +35,7 @@ README.md, LICENSE, AGENTS.md, and CLAUDE.md, a link to AGENTS.md
 
 * The files above are all an app has. Its entry points, Vite, Electron and Capacitor configs are written by X-App into `out/` at each build, and `android/` and `capacitor.config.json` are generated too; none of them is kept in git. A target the app does not have is left out of `package.json`'s scripts. <Rule id="layout/files" />
   * X-App [does the work](https://github.com/x-tech-laboratories/X-App/blob/main/docs/guides/manifest.md#what-the-app-still-has) of an example config, a Vitest config, a conformance test, an empty baseline, a Nix shell file and the desktop icon's PNG, so the app has none of them.
-  * X-App [writes the files](https://github.com/x-tech-laboratories/X-App/blob/main/docs/guides/manifest.md#the-files-x-app-writes) that GitHub, Nix and editors look for, with `npx x-app files`: `ci.yml`, `.gitignore`, `tsconfig.json`, `.oxlintrc.json`, `nix/flake.nix`, `LICENSE`, `CLAUDE.md` and the shared part of `AGENTS.md`. What is X-App's is never edited by hand. An app adds its own lines outside the marked parts of `ci.yml`, `.gitignore`, `nix/flake.nix` and `AGENTS.md`, and anything to `.oxlintrc.json` that keeps it extending the preset; the other files take no additions. The command is run again after an X-App update and after a change to the app's name, build scripts or desktop package.
+  * X-App [writes the files](https://github.com/x-tech-laboratories/X-App/blob/main/docs/guides/manifest.md#the-files-x-app-writes) that GitHub, Nix and editors look for, with `npx x-app files`: the three workflows, `.gitignore`, `tsconfig.json`, `.oxlintrc.json`, `nix/flake.nix`, `LICENSE`, `CLAUDE.md` and the shared part of `AGENTS.md`. What is X-App's is never edited by hand. An app adds its own lines outside the marked parts of `ci.yml`, `.gitignore`, `nix/flake.nix` and `AGENTS.md`, and anything to `.oxlintrc.json` that keeps it extending the preset; the other files take no additions. The command is run again after an X-App update and after a change to the app's name, build scripts or desktop package.
 
   <details>
   <summary>Why</summary>
@@ -101,7 +102,7 @@ An app adds its own commands (`hash-password`, `seed`) beside these and does not
 
 ## Security
 
-* Every repository has secret scanning with push protection and Dependabot alerts turned on. They cost nothing on public repositories. Nothing else scans on a schedule: no code scanning workflow and no dependency update bot. <Rule id="security/code-scanning" />
+* Every repository has secret scanning with push protection and Dependabot alerts turned on. They cost nothing on public repositories. There is no code scanning workflow and no npm update bot. <Rule id="security/code-scanning" />
 * A high or critical advisory in a production dependency is fixed when its alert arrives. Dev-only and moderate advisories are fixed when the dependency is next touched. <Rule id="security/dependency-advisories" />
 * An advisory is resolved by an update, an `overrides` entry in `package.json` that moves the package to a fixed version, or replacing the package. <Rule id="security/advisory-follow-up" />
 * The app's own code is checked by the security lint rules in X-App's lint preset and by the conformance tests that keep keys and passwords out of exports and API answers and refuse tokens on calls marked `page_only`. <Rule id="security/own-code-checked" />
@@ -135,7 +136,7 @@ Where it runs:
 * Work lands on `main` directly: no pull request, no merge queue and no required check. CI is one GitHub Actions workflow, `.github/workflows/ci.yml`, on push to `main` and on `workflow_dispatch`: Node 24, `npm ci`, `npm run build`, `npm test`, `npm run lint`, then the release. An app's `ci` job runs these as X-App's `app-ci` action, and its `nix` job X-App's `app-nix` action, which runs `nix build ./nix#default` and the app's other packages, since that package is what gets deployed. X-App's [guide](https://github.com/x-tech-laboratories/X-App/blob/main/docs/guides/checks-and-releases.md) says what each action does. X-App writes the workflow of an app that is one object, whose own inputs, steps and jobs go between X-App's parts. X-App's own CI runs the same steps. <Rule id="ci/workflow" />
 * A run that fails is fixed in the next change. It blocks nothing but that push's release. <Rule id="ci/fix-forward" />
 * `main` is protected only against deletion and force pushes. <Rule id="ci/ruleset" />
-* Dependencies are updated by hand, when an app needs the newer version or an advisory calls for it. There is no `dependabot.yml` and no auto-merge workflow. <Rule id="ci/dependencies" />
+* Dependencies are updated by hand, when an app needs the newer version or an advisory calls for it. There is no `dependabot.yml` and no auto-merge workflow. The flake lock alone is updated by the `nix-lock-update.yml` workflow, so a host gets the X-App module the app was built with. <Rule id="ci/dependencies" />
 * An app whose flake packages npm dependencies builds them with nixpkgs' `importNpmLock` (`npmDeps = importNpmLock { npmRoot = ../.; }` and `npmConfigHook = importNpmLock.npmConfigHook`), so there is no `npmDepsHash` to keep in step with `package-lock.json`. <Rule id="ci/import-npm-lock" />
 
 Dev dependencies every repo carries for this:
