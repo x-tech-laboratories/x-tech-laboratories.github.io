@@ -1,25 +1,5 @@
-// The site's settings for the X-App site framework: its title, sidebar, look and the badge files it adds.
-import { readFileSync } from 'node:fs';
-import { define_site, type ExtraFile } from '@x-tech-laboratories/x-app/site/model';
-
-const COLOURS = ['red', 'orange', 'yellow', 'green', 'brightgreen'];
-
-// A shields.io endpoint badge for every scored repository, at /badges/<owner>/<repo>.json.
-function readiness_badges(): ExtraFile[] {
-	const readiness = JSON.parse(readFileSync(new URL('./src/data/readiness.json', import.meta.url), 'utf8')) as Record<
-		string,
-		{ repo: string; score: number; total: number }
-	>;
-	return Object.values(readiness).map((r) => ({
-		path: `badges/${r.repo}.json`,
-		content: JSON.stringify({
-			schemaVersion: 1,
-			label: 'AI readiness',
-			message: `${r.score}/${r.total}`,
-			color: COLOURS[Math.round((r.score / r.total) * (COLOURS.length - 1))],
-		}),
-	}));
-}
+// The site's settings for the X-App site framework: its title, sidebar and look.
+import { define_site } from '@x-tech-laboratories/x-app/site/model';
 
 export default define_site({
 	title: 'X-Tech Laboratories',
@@ -36,7 +16,6 @@ export default define_site({
 	edit_link: 'https://github.com/x-tech-laboratories/x-tech-laboratories.github.io/edit/main/',
 	last_updated: true,
 	redirects: {
-		'/guidelines/readiness/': '/standards/readiness/',
 		'/awesome/': '/',
 	},
 	css: [
@@ -52,7 +31,6 @@ export default define_site({
 	sidebar: [
 		{ slug: '', label: 'Home' },
 		{ slug: 'founder' },
-		{ label: 'Guidelines', autogenerate: { directory: 'guidelines' } },
 		{ label: 'Standards', autogenerate: { directory: 'standards' } },
 		{
 			label: 'Projects',
@@ -142,5 +120,4 @@ export default define_site({
 			],
 		},
 	],
-	files: readiness_badges,
 });

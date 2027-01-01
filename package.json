@@ -9,7 +9,6 @@
 		"build": "x-app-site build",
 		"preview": "x-app-site preview",
 		"test": "node --test",
-		"readiness": "node scripts/readiness.mjs",
 		"lint": "npx -y prettier@3.9.9 --check \"**/*.{mjs,ts,tsx,json,yml,css}\"",
 		"format": "npx -y prettier@3.9.9 --write \"**/*.{mjs,ts,tsx,json,yml,css}\""
 	},
@@ -35,7 +34,6 @@
 	"devDependencies": {
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
-		"ai-readiness": "github:x-tech-laboratories/ai-readiness#v0.2.0",
 		"typescript": "^7.0.2"
 	},
 	"engines": {
