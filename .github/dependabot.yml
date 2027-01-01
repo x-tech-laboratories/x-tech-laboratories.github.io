@@ -2,10 +2,14 @@ version: 2
 updates:
   # Keeps the org submodule, which holds the logos and icons, on the latest .github commit.
   - package-ecosystem: gitsubmodule
+    # Version updates are off; packages are updated by hand. Security updates still come.
+    open-pull-requests-limit: 0
     directory: /
     schedule:
       interval: daily
   - package-ecosystem: npm
+    # Version updates are off; packages are updated by hand. Security updates still come.
+    open-pull-requests-limit: 0
     directory: /
     schedule:
       interval: weekly
