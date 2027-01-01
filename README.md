@@ -10,7 +10,7 @@ Built with the [X-App site framework](https://github.com/x-tech-laboratories/X-A
 dark themes come with the framework.
 The logo, hero image and favicon come from
 the `branding/` folder of the [organisation's `.github` repository](https://github.com/x-tech-laboratories/.github), checked out as
-the `org/` submodule; Dependabot opens a pull request when it changes.
+the `org/` submodule; update it by hand with `git submodule update --remote org` when the branding changes.
 
 ## Develop
 
